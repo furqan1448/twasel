@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#8C1A2C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="صلة">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>صلة للتواصل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4f1;--card:#fff;--ink:#2b1a1d;--mut:#7b6c6f;--line:#ebe1e2;--acc:#8C1A2C;--acc2:#6f1423;--gold:#C2AA85;--gray:#B0AEAE;--soft:#f6ecee;--ok:#1f6b45;--warn:#9a5b00;--bad:#b3261e;--sh:0 4px 20px rgba(60,20,28,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#171112;--card:#221a1c;--ink:#f4eaeb;--mut:#b7a6a9;--line:#3a2b2f;--acc:#d9707f;--acc2:#e58e9a;--soft:#2e2024;--ok:#58c28a;--warn:#e0a24a;--bad:#ef7b73;--sh:none}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+section{display:none}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:56px;height:56px;object-fit:contain;border-radius:14px;background:#fff;padding:4px;border:1px solid var(--line)}
+.lf{display:none;width:56px;height:56px;border-radius:14px;place-items:center;background:var(--acc);color:#fff;font-size:30px;font-weight:800;border:2px solid var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--acc);border-radius:10px;padding:10px 18px;background:var(--acc);color:#fff;transition:.15s}
+.btn:hover{background:var(--acc2)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--acc)}.btn.ghost:hover{background:var(--soft)}
+.btn.sm{padding:6px 12px;font-size:14px;border-radius:8px}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}.btn.danger:hover{background:var(--bad);color:#fff}
+.btn.solid-d{background:var(--bad);border-color:var(--bad)}
+.ib{width:40px;height:40px;padding:0;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer;display:grid;place-items:center}.ib:hover{background:var(--soft);color:var(--acc)}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 5px}
+input,textarea{width:100%;padding:12px 14px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;transition:.15s}
+input:focus,textarea:focus,.btn:focus-visible,.ib:focus-visible{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+textarea{min-height:120px;resize:vertical}
+#q{padding-inline-start:42px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a8c8f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M20 20l-4.9-4.9'/%3E%3C/svg%3E") no-repeat right 13px center;background-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.msg{margin-top:12px;font-weight:500;min-height:1.6em}
+.lnk{background:none;border:0;color:var(--acc);font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:0;margin-top:10px}
+/* الدخول */
+#auth{min-height:100vh}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.hero{background:linear-gradient(155deg,#8C1A2C,#5e0f1c);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto -80px -80px auto;width:320px;height:320px;border:2px solid rgba(194,170,133,.35);border-radius:50%;box-shadow:0 0 0 40px rgba(194,170,133,.08)}
+.hero .logo,.hero .lf{width:84px;height:84px}.hero h1{font-size:38px;font-weight:800;margin:22px 0 6px}
+.hero p{color:#ecd9dc;max-width:360px;margin:0}.hero .gold{color:var(--gold);font-weight:700;letter-spacing:.3px}
+.hero ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px;color:#f6e9eb}.hero li{display:flex;gap:10px;align-items:center}
+.formside{display:grid;place-items:center;padding:28px 20px}.fbox{width:100%;max-width:400px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin:18px 0 6px}
+.seg button{border:0;background:transparent;font:inherit;font-weight:700;padding:9px;border-radius:9px;cursor:pointer;color:var(--mut)}.seg button.on{background:var(--card);color:var(--acc);box-shadow:var(--sh)}
+/* التطبيق */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:900px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+.top .logo,.top .lf{width:44px;height:44px;font-size:24px}.top .ttl{flex:1;line-height:1.3}.top .ttl b{display:block;font-size:17px}.top .ttl small{color:var(--mut)}
+.wrap{max-width:900px;margin:0 auto;padding:22px 18px 70px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:14px 16px;border-right:4px solid var(--acc)}.stat.o{border-color:var(--ok)}.stat.w{border-color:var(--warn)}
+.stat b{display:block;font-size:26px;line-height:1.2}.stat span{color:var(--mut);font-size:14px}
+.share{padding:14px 16px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.share code{flex:1 1 220px;direction:ltr;text-align:left;font-size:13px;word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.panel{padding:16px;margin-bottom:14px;display:none}.panel small{display:block;color:var(--mut);margin:4px 0}
+.panel code{display:block;direction:ltr;text-align:left;font-size:12.5px;word-break:break-all;background:var(--soft);padding:10px;border-radius:8px;margin:8px 0;white-space:pre-wrap;max-height:200px;overflow:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px;align-items:center}
+.ck{display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-weight:500}.ck input{width:18px;height:18px;padding:0;margin:0;accent-color:var(--acc);flex:none}
+.selbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;margin-bottom:12px;position:sticky;top:8px;z-index:4}.selbar .ck{margin-inline-end:auto}
+.item.picked{box-shadow:0 0 0 2px var(--acc)}
+.star{color:#e0a100;align-items:center}.star .i{fill:#f5b800;stroke:#c98f00}
+.btn.ghost.on .i{fill:#f5b800;stroke:#c98f00}
+.chip .i{width:14px;height:14px;vertical-align:-2px}
+.qw{position:relative;margin:0 0 12px}.qw input{margin:0;padding-inline-start:44px}.qw .i{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--acc);stroke-width:2.2;pointer-events:none}
+.chip{font:inherit;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 14px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.item{padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:auto 1fr;gap:14px;border-right:5px solid var(--warn)}
+.item.replied{border-right-color:var(--ok)}.item.left{border-right-color:var(--gray)}.item.new{border-right-color:var(--acc)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:18px}
+.hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.hd b{font-size:17px}.date{color:var(--mut);font-size:13px}
+.meta{color:var(--mut);font-size:14px;display:flex;gap:14px;flex-wrap:wrap}.meta a{color:var(--acc);text-decoration:none}
+.body{margin:8px 0;white-space:pre-wrap;word-break:break-word}.note{font-size:14px;background:var(--soft);border-radius:8px;padding:6px 10px;margin:6px 0}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.bd{font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--acc);display:inline-flex;gap:5px;align-items:center}
+.bd.s{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.empty{text-align:center;color:var(--mut);padding:50px 10px}.empty .i{width:44px;height:44px;opacity:.5}
+.sk{height:96px;border-radius:16px;margin-bottom:12px;background:linear-gradient(90deg,var(--line),var(--soft),var(--line));background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
+/* الزائر */
+.pub{max-width:560px;margin:0 auto;padding:24px 18px 60px}
+.ph{text-align:center;padding:26px 16px 20px}.ph .logo,.ph .lf{margin:0 auto 10px;width:72px;height:72px}.ph h1{margin:6px 0 4px;font-size:26px;color:var(--acc)}.ph p{margin:0;color:var(--mut)}
+.cts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.cts a{padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}.cts small{display:block;color:var(--mut);font-size:13px}.cts b{direction:ltr;unicode-bidi:plaintext;font-size:15px;word-break:break-all}
+dialog{border:0;border-radius:18px;padding:22px;width:min(420px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(30,10,14,.5);backdrop-filter:blur(2px)}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.arow small{display:block;color:var(--mut);font-size:13px;margin:0}.arow b{display:block;direction:ltr;unicode-bidi:plaintext;text-align:right;word-break:break-all;font-weight:500}
+.ib.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
+.popts{display:grid;gap:10px;margin-top:14px}.popt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:.15s}.popt:hover{background:var(--soft)}.popt:has(input:checked){border-color:var(--acc);background:var(--soft)}.popt input{margin-top:6px;accent-color:var(--acc);width:18px;height:18px;flex:none}.popt b{display:block;color:var(--ink)}.popt small{display:block;color:var(--mut);font-size:13px;line-height:1.7}
+dialog h3{margin:0 0 4px;font-size:20px}dialog p{margin:0;color:var(--mut)}.dact{display:flex;gap:8px;margin-top:18px;justify-content:flex-start}
+.pw{position:relative}.pw input{display:block;padding-inline-end:48px}
+.pwt{position:absolute;inset-block:0;inset-inline-end:0;width:46px;border:0;background:transparent;color:var(--mut);cursor:pointer;display:grid;place-items:center;border-radius:10px;padding:0}.pwt:hover,.pwt.on{color:var(--acc)}.pwt:focus-visible{outline:2px solid var(--acc)}
+#cdlg,#andlg{width:min(460px,94vw);max-height:90vh;overflow:auto}
+#cdlg h4{margin:20px 0 6px;font-size:15px}#cdlg textarea{min-height:130px}
+.cit{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.cit>div{min-width:0}.cit b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cit small{color:var(--mut);font-size:12px}
+#anBody{white-space:pre-wrap;line-height:1.9;color:var(--ink);margin:12px 0 0;max-height:52vh;overflow:auto;word-break:break-word}
+#anHead{display:flex;align-items:center;gap:8px;color:var(--acc)}#anHead h3{margin:0;color:var(--ink)}#anHead small{margin-inline-start:auto;color:var(--mut);font-size:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#2b1a1d;color:#fff;padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}#toast.on{opacity:1;transform:translateX(-50%)}#toast.bad{background:var(--bad)}
+@media(max-width:760px){.split{grid-template-columns:1fr}.hero{padding:30px 22px}.hero ul,.hero:after{display:none}.hero h1{font-size:28px}.stats{gap:8px}.stat{padding:10px}.stat b{font-size:21px}.item{grid-template-columns:1fr}.av{display:none}.cts{grid-template-columns:1fr}}
+/* ===== الاتجاه الأول: شريط جانبي عنابي ملكي ===== */
+.top{position:fixed;top:0;bottom:0;right:0;width:230px;background:linear-gradient(180deg,#8C1A2C,#5e0f1c);color:#fff;border:0;backdrop-filter:none;z-index:6}
+.top .in{max-width:none;height:100%;flex-direction:column;align-items:stretch;padding:28px 16px;gap:8px}
+.top .ttl{flex:none;margin-bottom:18px}.top .ttl b{font-size:24px}.top .ttl small{color:var(--gold)}
+.top .ib{width:auto;height:auto;padding:10px 14px;display:flex;align-items:center;justify-content:flex-start;gap:10px;color:#ffffffcc;border:0;background:transparent;border-radius:10px}
+.top .ib:hover{background:#ffffff1f;color:#fff}.top .ib::after{content:attr(title);font-weight:700;font-size:15px}
+#outBtn{margin-top:auto}
+.wrap{max-width:1130px;margin:0 230px 0 0;padding:30px 40px 70px}
+.gr{font-size:26px;font-weight:800;margin:0 0 16px}
+.item{border-radius:16px;transition:box-shadow .2s,transform .2s}.item:hover{box-shadow:0 8px 24px rgba(60,20,28,.1);transform:translateY(-1px)}
+.item.swa .av{background:#1f9d551f;color:#1f9d55}.item.sml .av{background:#3b6fd41f;color:#3b6fd4}
+.item.swa .bd:not(.s){background:#1f9d551f;color:#1f9d55}.item.sml .bd:not(.s){background:#3b6fd41f;color:#3b6fd4}
+.item.new{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 14%,transparent)}
+#mbar,#navOv{display:none}
+@media(max-width:760px){
+/* شريط علوي بتنسيق «إدارة وحدة المقاصف»: القائمة (☰) يمين، الشعار والاسم، وأيقونة الخروج يسار. وعند الضغط على ☰ تنفتح القائمة كاملة من اليمين */
+#mbar{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:4;padding:8px 12px;background:#8C1A2C;color:#fff;box-shadow:0 2px 8px rgba(60,20,28,.18)}
+#mbar .bm{display:flex;flex:none}
+#mbar .logo,#mbar .lf{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:contain;padding:3px;border:3px solid rgba(255,255,255,.35);box-sizing:border-box;place-items:center;color:#8C1A2C;font-size:22px;font-weight:800}
+#mbar .mt{flex:1;font-size:22px;font-weight:800;line-height:1.2}
+#menuBtn{position:relative;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#fff;cursor:pointer;padding:0}
+#menuBtn .i{width:28px;height:28px}
+#menuBtn .nbd{position:absolute;top:0;inset-inline-end:0;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--gold);color:#3a1018;font-size:11px;font-weight:800;line-height:18px;text-align:center;display:none}
+#mOut{flex:none;width:48px;height:42px;display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.55);border-radius:14px;background:none;color:#fff;cursor:pointer;padding:0}
+#mOut .i{width:22px;height:22px}
+.top{display:none;width:min(250px,82vw)}
+body.navopen .top{display:block;animation:navIn .2s ease-out;box-shadow:-10px 0 40px rgba(0,0,0,.35)}
+@keyframes navIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+#navOv{position:fixed;inset:0;background:rgba(30,10,14,.5);z-index:5;display:none}
+body.navopen #navOv{display:block}
+.wrap{margin:0 auto;padding:18px 14px 70px}
+}
+
+
+/* ===== دوائر زخرفية (على طراز الدائرة الأصلية) ===== */
+.hero>*{position:relative;z-index:1}
+.hero:before,.hero:after,.top:before{content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0}
+/* الدائرة الأصلية أسفل اليمين + حلقات إضافية */
+.hero:after{inset:auto -80px -80px auto;width:320px;height:320px;border:2px solid rgba(194,170,133,.35);box-shadow:0 0 0 40px rgba(194,170,133,.08),0 0 0 84px rgba(194,170,133,.04)}
+/* دائرة أعلى اليسار */
+.hero:before{inset:-90px auto auto -90px;width:230px;height:230px;border:2px solid rgba(194,170,133,.28);box-shadow:0 0 0 30px rgba(194,170,133,.07),0 0 0 62px rgba(194,170,133,.035)}
+/* الشريط الجانبي */
+.top{overflow:hidden}.top .in{position:relative;z-index:1}
+.top:before{inset:auto auto -60px -60px;width:190px;height:190px;border:2px solid rgba(194,170,133,.3);box-shadow:0 0 0 26px rgba(194,170,133,.07),0 0 0 54px rgba(194,170,133,.035)}
+@media(max-width:760px){.top{overflow-y:auto;overflow-x:hidden}.hero:before{width:150px;height:150px;inset:-60px auto auto -60px;box-shadow:0 0 0 20px rgba(194,170,133,.07)}}
+
+/* ===== التذكيرات والمتابعات ===== */
+select{width:100%;padding:12px 14px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+a.btn{text-decoration:none}
+.ib{position:relative}
+.nb{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--gold);color:#3a1018;font-size:12px;font-weight:800;line-height:1;place-items:center;margin-inline-start:auto;order:3}
+.top .ib.act{background:#ffffff26;color:#fff}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.rhead .gr{margin:0}
+.rbar{display:grid;grid-template-columns:2fr 1.3fr 1fr 1fr auto;gap:10px;padding:14px;margin-bottom:14px;align-items:end}
+.rbar label{margin:0 0 4px;font-size:13px;color:var(--mut)}
+.rbar input,.rbar select{padding:10px 12px}
+.item.rem.late{border-right-color:var(--bad)}.item.rem.today{border-right-color:var(--warn)}.item.rem.up{border-right-color:var(--acc)}.item.rem.done{border-right-color:var(--ok)}
+.item.rem.done b{text-decoration:line-through;color:var(--mut)}
+.item.rem.late .av{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.item.rem.done .av{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.bd.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.bd.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.bd.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.bd .i{width:13px;height:13px}
+.item.flash{animation:fl 2.6s ease}
+@keyframes fl{0%,70%{box-shadow:0 0 0 3px var(--acc),0 0 26px color-mix(in srgb,var(--acc) 40%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.qk:empty{display:none}.qk .chip{padding:3px 11px;font-size:13px}
+#rdErr{color:var(--bad);font-weight:500;margin-top:10px}
+#alerts{position:fixed;top:14px;left:14px;z-index:120;display:grid;gap:10px;width:min(390px,calc(100vw - 28px));pointer-events:none}
+.al{pointer-events:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-right:5px solid var(--acc);border-radius:14px;padding:12px 14px;box-shadow:0 16px 44px rgba(40,10,18,.32);animation:alin .4s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes alin{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.alh{display:flex;align-items:center;gap:7px;color:var(--acc);font-size:14px}
+.alh .alt{color:var(--mut);font-size:13px;margin-inline-start:auto}
+.alx{border:0;background:transparent;color:var(--mut);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.alb{cursor:pointer;margin:6px 0 8px}.aT{font-weight:800;font-size:17px;line-height:1.5}.aW{color:var(--mut);font-size:14px}
+.alq{gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.al .acts{margin-top:0}
+@media(max-width:760px){.rbar{grid-template-columns:1fr 1fr}.rbar .rs{grid-column:1/-1}#alerts{top:8px;left:8px;right:8px;width:auto}}
+#tgd{width:min(520px,94vw)}#tgd h3{margin:0 0 4px}.tgl{display:flex;flex-direction:column;gap:6px;margin:12px 0;max-height:46vh;overflow:auto}.tgr{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.tgr .tn{flex:1}.tgr input[type=checkbox]{width:18px;height:18px;margin:0}.tga{display:flex;gap:8px;margin-bottom:6px}.tga input{flex:1;min-width:0}.tgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}.tgc{font:inherit;text-align:right;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.tgc b{font-size:15px;display:flex;gap:6px;align-items:center}.tgc .bd{align-self:flex-start}.tgc:hover{border-color:var(--acc)}:root{--pink:#b0315f}@media (prefers-color-scheme:dark){:root{--pink:#f08aae}}.tgd{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}.tgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;max-height:46vh;overflow:auto}.tgo{font:inherit;font-weight:500;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;text-align:right}.tgo .tn{flex:1}.tgi{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;flex:none;color:#fff}.tgi .i{width:11px;height:11px;stroke-width:3}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 21 2M16 7l3 3M14 9l2 2"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="ref" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+<symbol id="cp" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="tr" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></symbol>
+<symbol id="st" viewBox="0 0 24 24"><path d="m12 2.8 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9Z"/></symbol>
+<symbol id="ar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></symbol>
+<symbol id="nt" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="wa" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12Z"/><path transform="translate(6.1 6.1) scale(.5)" stroke-width="3.6" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+<symbol id="ml" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="fm" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9ZM14 3v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="pl" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="sh" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="in" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6Z"/></symbol>
+<symbol id="bl" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="al" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M22 6l-3-3"/></symbol>
+<symbol id="dn" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="pp" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="ey" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ex" viewBox="0 0 24 24"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+<symbol id="mg" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4.5V5.5L7 10H4a1 1 0 0 0-1 1Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/></symbol>
+<symbol id="us" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="sr" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.9-4.9"/></symbol>
+<symbol id="tg" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+</defs></svg>
+
+<!-- صفحة الزائر -->
+<section id="pub"><div class="pub">
+  <div class="card ph"><span class="bm"></span><h1 id="pTitle">تواصل معنا</h1><p>جمعية فرقان لتحفيظ القرآن الكريم</p></div>
+  <div class="cts"><a id="phoneLink"><small>رقم الجوال</small><b id="phoneTxt">—</b></a><a id="mailLink"><small>البريد الإلكتروني</small><b id="mailTxt">—</b></a></div>
+  <div class="card" style="padding:20px">
+    <label for="n" style="margin-top:0">الاسم</label><input id="n" autocomplete="name">
+    <label for="p">رقم الجوال (اختياري)</label><input id="p" type="tel" inputmode="tel">
+    <label for="e">البريد الإلكتروني (اختياري)</label><input id="e" type="email">
+    <label for="m">الرسالة</label><textarea id="m"></textarea>
+    <p style="margin:16px 0 0"><button class="btn" id="send" style="width:100%">إرسال الرسالة</button></p>
+    <div class="msg" id="res" role="status"></div>
+  </div>
+</div></section>
+
+<!-- الدخول -->
+<section id="auth"><div class="split">
+  <div class="hero"><span class="bm"></span><h1>صلة للتواصل</h1><p class="gold">منصة موحدة لإدارة التواصل</p>
+    <p style="margin-top:10px"></p>
+    <ul><li><svg class="i"><use href="#sh"/></svg>سهولة إداراة المحادثات ومتابعتها</li><li><svg class="i"><use href="#in"/></svg>الواتساب والبريد في مكان واحد</li></ul></div>
+  <div class="formside"><div class="fbox">
+    <h2 style="margin:0;font-size:26px">مرحبًا بكِ 👋</h2><p style="margin:2px 0 0;color:var(--mut)">سجّلي دخولك للمتابعة</p>
+    <div class="seg"><button id="tLogin" class="on">تسجيل الدخول</button><button id="tReg">حساب جديد</button></div>
+    <div id="fLogin">
+      <label for="li">رقم الجوال أو البريد الإلكتروني</label><input id="li" autocomplete="username">
+      <label for="lp">كلمة المرور</label><input id="lp" type="password" autocomplete="current-password">
+      <button class="lnk" id="forgot">نسيتِ كلمة المرور؟</button>
+      <p style="margin:14px 0 0"><button class="btn" id="doLogin" style="width:100%">دخول</button></p>
+    </div>
+    <div id="fReg" style="display:none">
+      <label for="rn">الاسم</label><input id="rn" autocomplete="name">
+      <label for="rp">رقم الجوال</label><input id="rp" type="tel" inputmode="tel" placeholder="05xxxxxxxx">
+      <label for="re">البريد الإلكتروني</label><input id="re" type="email" autocomplete="email">
+      <label for="rw">كلمة المرور </label><input id="rw" type="password" autocomplete="new-password">
+      <p style="margin:14px 0 0"><button class="btn" id="doReg" style="width:100%">إنشاء الحساب</button></p>
+    </div>
+    <div class="msg" id="aRes" role="status"></div>
+  </div></div>
+</div></section>
+
+<!-- الصندوق -->
+<section id="inbox">
+  <div id="mbar"><button id="menuBtn" type="button" aria-label="القائمة"><svg viewBox="0 0 24 24" class="i" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="nbd" id="nbd"></span></button><button id="mOut" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج"><svg class="i"><use href="#out"/></svg></button></div><div id="navOv"></div>
+  <div class="top"><div class="in"><span class="bm"></span><div class="ttl"><b>صلة</b><small>رسائلك في مكان واحد</small></div>
+    <button class="ib act" id="navMsg" title="الرسائل" aria-label="الرسائل"><svg class="i"><use href="#in"/></svg></button>
+    <button class="ib" id="navTag" title="التصنيفات" aria-label="التصنيفات"><svg class="i"><use href="#tg"/></svg></button>
+    <button class="ib" id="navRem" title="التذكيرات" aria-label="التذكيرات"><svg class="i"><use href="#bl"/></svg><span class="nb" id="nb"></span></button>
+    
+    <button class="ib" id="annBtn" title="إعلان" aria-label="إعلان للمستخدمات" style="display:none"><svg class="i"><use href="#mg"/></svg></button>
+    <button class="ib" id="reload" title="تحديث" aria-label="تحديث"><svg class="i"><use href="#ref"/></svg></button>
+    <button class="ib" id="pwBtn" title="حسابي" aria-label="حسابي"><svg class="i"><use href="#us"/></svg></button>
+    <button class="ib" id="outBtn" title="تسجيل الخروج" aria-label="تسجيل الخروج"><svg class="i"><use href="#out"/></svg></button></div></div>
+  <div class="wrap" id="vMsg">
+    <h2 class="gr" id="hi"></h2>
+    <div class="stats" id="stats"></div>
+    <div class="card share"><div style="flex:1 1 100%;color:var(--mut);font-size:14px">رابط صفحتك الخاصة — شاركيه ليراسلك الناس عبره</div><code id="myLink"></code>
+      <button class="btn ghost sm" id="copy"><svg class="i"><use href="#cp"/></svg>نسخ</button></div>
+    <div class="tools">
+      <button class="btn ghost sm" id="mToggle"><svg class="i"><use href="#ml"/></svg><span id="mLbl">ربط البريد</span></button>
+      <button class="btn ghost sm" id="cToggle"><svg class="i"><use href="#pl"/></svg>ربط Chakra</button>
+    </div>
+    <div class="card panel" id="mBox">
+      <div id="mAuto">
+        <small id="mSt"></small>
+        <a class="btn sm" href="https://script.google.com/" target="_blank" rel="noopener"><svg class="i"><use href="#pl"/></svg>فتح script.google.com</a>
+      </div>
+      <div id="mMan" style="margin-top:12px"><b>خطوات الربط (مرة واحدة)</b>
+        <small>١) افتحي <b>script.google.com</b> بحساب Gmail المسجّل في هذا الحساب (<b class="regE" style="direction:ltr"></b>) ثم «مشروع جديد».</small>
+        <small>٢) احذفي كل ما في المحرر والصقي الكود التالي ثم احفظي:</small>
+        <code id="mCode"></code><button class="btn ghost sm" id="mCodeCopy" type="button"><svg class="i"><use href="#cp"/></svg>نسخ الكود</button>
+        <small style="margin-top:10px">٣) من القائمة اليسرى اضغطي <b>الخدمات (+)</b> ← اختاري <b>Gmail API</b> ← <b>إضافة</b> (مرة واحدة، مجاني).</small>
+        <small>٤) اختاري الدالة <b>setup</b> ثم «تشغيل» ووافقي على الصلاحيات (إن ظهرت «لم يتم التحقق من هذا التطبيق»: «متقدّم» ثم «الانتقال إلى المشروع»). يعمل الكود فقط مع البريد المسجّل، ويتوقف برسالة واضحة إن فُتح بحساب آخر.</small>
+        <small>٥) تصل رسائلك خلال دقيقة تقريبًا، ويتحول الزر أعلاه إلى «البريد مرتبط ✓».</small>
+      </div>
+    </div>
+    <div class="card panel" id="cBox">
+      <small>في Chakra Chat: «WhatsApp Setup» ← «More» ← «Pass-through webhook url»، والصقي الرابط ثم احفظي:</small>
+      <code id="cUrl"></code><button class="btn ghost sm" id="cCopy">نسخ الرابط</button>
+    </div>
+    <div class="chips" id="filters"></div>
+    <div class="qw"><svg class="i"><use href="#sr"/></svg><input type="search" id="q" placeholder="بحث" autocomplete="off" enterkeyhint="search"></div>
+    <p id="archNote" style="margin:2px 2px 12px;font-size:13px;color:var(--mut);line-height:1.8"></p>
+    <div id="list"></div>
+    <p id="ver" style="text-align:center;font-size:12px;color:var(--mut);margin:18px 0 6px"></p>
+  </div>
+  <div class="wrap" id="vTag" style="display:none">
+    <div class="rhead"><h2 class="gr">التصنيفات</h2>
+      <div class="tools" style="margin:0"><button class="btn sm" id="tgManage"><svg class="i"><use href="#nt"/></svg>إدارة التصنيفات</button></div></div>
+    <p style="margin:2px 2px 0;font-size:13px;color:var(--mut);line-height:1.8">اختاري تصنيفًا لعرض كل الرسائل التي تحمله، سواء وردت من الواتساب أو البريد أو النموذج.</p>
+    <div class="tgg" id="tgGrid"></div>
+  </div>
+  <div class="wrap" id="vRem" style="display:none">
+    <div class="rhead"><h2 class="gr">التذكيرات والمتابعات</h2>
+      <div class="tools" style="margin:0"><button class="btn sm" id="rNew"><svg class="i"><use href="#pp"/></svg>تذكير جديد</button><button class="btn sm" id="rPush"><svg class="i"><use href="#bl"/></svg>تفعيل التنبيهات</button><button class="btn ghost sm" id="rPushTest" style="display:none">تجربة تنبيه</button></div></div>
+    <div class="chips" id="rTabs"></div>
+    <div class="card rbar">
+      <div class="rs"><label for="rQ">بحث</label><input id="rQ" type="search" placeholder="العنوان، الاسم، الجوال، الملاحظة…"></div>
+      <div class="rs"><label for="rSort">الترتيب</label><select id="rSort"><option value="asc">الأقرب موعدًا</option><option value="desc">الأبعد موعدًا</option><option value="new">الأحدث إنشاءً</option></select></div>
+      <div><label for="rFrom">من تاريخ</label><input id="rFrom" type="date"></div>
+      <div><label for="rTo">إلى تاريخ</label><input id="rTo" type="date"></div>
+      <button class="btn ghost sm" id="rClr" type="button" style="height:44px">مسح</button>
+    </div>
+    <div id="rList"></div>
+  </div>
+</section>
+
+<dialog id="adlg"><h3>حسابي</h3><p>بيانات الدخول والتواصل. تغييرها لا يؤثر على رسائلك ولا تذكيراتك.</p>
+  <div class="arow"><div><small>رقم الجوال</small><b id="aPh"></b></div><button class="btn ghost sm" id="aPhB" type="button">تغيير</button></div>
+  <div class="arow"><div><small>البريد الإلكتروني</small><b id="aEm"></b></div><button class="btn ghost sm" id="aEmB" type="button">تغيير</button></div>
+  <div class="arow"><div><small>كلمة المرور</small><b>••••••••</b></div><button class="btn ghost sm" id="aPwB" type="button">تغيير</button></div>
+  <div class="arow"><div><small>أسماء جهات الاتصال (من جوالك)</small><b id="aCn" style="direction:rtl">—</b></div><button class="btn ghost sm" id="aCnB" type="button">استيراد</button></div>
+  <div class="dact"><button class="btn ghost" id="aClose" type="button">إغلاق</button></div></dialog>
+
+<dialog id="cndlg"><h3>أسماء جهات الاتصال</h3>
+  <p>يعرض الموقع اسم الشخص كما سمّيتِه في جوالك بدل الاسم الذي كتبه هو في واتساب. يُقرأ الملف داخل متصفحك فقط، ويُحفظ الاسم مشفّرًا والرقم بصيغة لا يمكن قراءتها.</p>
+  <div style="margin:12px 0;font-size:14px;line-height:1.9;color:var(--mut)">
+    <b style="color:var(--ink)">آيفون:</b> من iCloud.com ← جهات الاتصال ← القوائم ← اضغطي ضغطة مطوّلة على «كل iCloud» ← تصدير.<br>
+    <b style="color:var(--ink)">أندرويد / قوقل:</b> من contacts.google.com ← تصدير ← vCard أو Google CSV.
+  </div>
+  <label class="btn ghost" for="cnFile" style="display:inline-flex;cursor:pointer">اختيار الملف</label>
+  <input type="file" id="cnFile" hidden accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv">
+  <div id="cnSt" style="margin-top:12px;font-size:14px"></div>
+  <h4 style="margin:22px 0 4px;font-size:15px">أو إضافة اسم ورقم يدويًا</h4>
+  <p style="font-size:13px">إن كان الرقم موجودًا مسبقًا يتحدّث اسمه.</p>
+  <label for="cnN" style="margin-top:8px">الاسم</label><input id="cnN" autocomplete="off" maxlength="80">
+  <label for="cnP">رقم الجوال</label><input id="cnP" type="tel" inputmode="tel" autocomplete="off" placeholder="05xxxxxxxx">
+  <div id="cnMSt" style="margin-top:8px;font-size:14px"></div>
+  <button class="btn ghost" id="cnAdd" type="button" style="margin-top:8px">إضافة</button>
+  <div class="dact"><button class="btn" id="cnGo" type="button" disabled>استيراد من الملف</button><button class="btn ghost" id="cnDel" type="button" style="display:none">حذف الأسماء المستوردة</button><button class="btn ghost" id="cnX" type="button">إغلاق</button></div></dialog>
+
+<dialog id="dlg"><h3 id="dT"></h3><p id="dM"></p><div id="dF"></div><div class="dact"><button class="btn" id="dOk"></button><button class="btn ghost" id="dNo">إلغاء</button></div></dialog>
+<dialog id="pdlg"><h3>التنبيهات</h3><p id="pdM">اختاري نوع التنبيهات التي تصلك على هذا الجهاز.</p>
+  <div class="popts">
+    <label class="popt"><input type="radio" name="pmode" value="all"><span><b>جميع الرسائل</b><small>تنبيه عند وصول أي رسالة جديدة، إضافةً إلى تنبيهات التذكيرات.</small></span></label>
+    <label class="popt"><input type="radio" name="pmode" value="rem"><span><b>التذكيرات فقط</b><small>لا تصلك تنبيهات إلا عند حلول موعد تذكير.</small></span></label>
+  </div>
+  <div class="dact"><button class="btn" id="pdOk" type="button">تفعيل</button><button class="btn ghost" id="pdNo" type="button">إلغاء</button><button class="btn danger" id="pdOff" type="button" style="margin-inline-start:auto;display:none">إيقاف التنبيهات</button></div></dialog>
+<dialog id="rdlg"><h3 id="rdT"></h3><p id="rdWho"></p>
+  <div id="rdTitleBox"><label for="rdt">عنوان التذكير</label><input id="rdt" maxlength="200"></div>
+  <div class="qk" id="rdQuick"></div>
+  <div class="r2"><div><label for="rdd">التاريخ</label><input id="rdd" type="date"></div><div><label for="rdh">الوقت</label><input id="rdh" type="time"></div></div>
+  <div id="rdNoteBox"><label for="rdn">ملاحظة (اختياري)</label><textarea id="rdn" style="min-height:80px"></textarea></div>
+  <div id="rdContact"><div class="r2"><div><label for="rdName">اسم الشخص (اختياري)</label><input id="rdName"></div><div><label for="rdPhone">جواله (اختياري)</label><input id="rdPhone" type="tel" inputmode="tel"></div></div></div>
+  <div id="rdErr" role="alert"></div>
+  <div class="dact"><button class="btn" id="rdOk" type="button"></button><button class="btn ghost" id="rdNo" type="button">إلغاء</button></div></dialog>
+<dialog id="cdlg"><h3>إعلان للمستخدمات</h3><p>يظهر كنافذة منبثقة لكل مستخدمة مرة واحدة عند فتحها للموقع.</p>
+  <label for="cT">العنوان (اختياري)</label><input id="cT" maxlength="100" placeholder="مثال: تحديث جديد على ربط البريد">
+  <label for="cB">نص الإعلان</label><textarea id="cB" maxlength="3000" placeholder="اكتبي التفاصيل أو خطوات الطريقة الجديدة، وكل سطر يظهر كما كتبتِه"></textarea>
+  <label for="cL">رابط (اختياري)</label><input id="cL" type="url" inputmode="url" dir="ltr" placeholder="https://" style="text-align:left">
+  <div id="cErr" role="alert" style="color:var(--bad);font-weight:500;margin-top:10px"></div>
+  <div class="dact"><button class="btn" id="cSend" type="button">نشر الإعلان</button><button class="btn ghost" id="cClose" type="button">إغلاق</button></div>
+  <h4>الإعلانات السابقة</h4><div id="cList"></div></dialog>
+<dialog id="andlg"><div id="anHead"><svg class="i"><use href="#mg"/></svg><h3 id="anT"></h3><small id="anN"></small></div>
+  <div id="anBody"></div>
+  <div class="dact"><button class="btn" id="anOk" type="button">حسنًا، فهمت</button><a class="btn ghost" id="anLink" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none">فتح الرابط</a></div></dialog>
+<div id="alerts" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== رابط النشر (Apps Script): غيّريه هنا فقط ===== */
+const API = 'https://script.google.com/macros/s/AKfycby0yYYDh-TsfnbuG2crvQSV-LbwmlBBnL3PihXj1RpOvxHrnsRRRZtavbegcgKYUB6fgg/exec';
+const UIVER = '2026-11-26-b';   // يظهر أسفل الصفحة: للتأكد أن آخر نسخة من الواجهة هي المحمّلة
+const $ = id => document.getElementById(id);
+const STATUSES = ['جديدة', 'تم الرد', 'لم يُرد عليها'], STAR = 'المميز بنجمة', ARCH = 'الأرشيف';
+const U = new URLSearchParams(location.search).get('u');
+let ARCPRE = null, ARCSCH = 0, MSGBAK = null, LDN = 0, RLDN = 0, VERTXT = '', CH = 0, ARC = 0, WRITES = 0, WSEQ = 0, LSEQ = 0, RSEQ = 0, POLLING = false, PSTART = 0, PTIMER = 0, PFAIL = 0, MAILAT = 0, TOKEN = '', KEY = '', ME = null, ALL = [], STARN = 0, COUNTS = {}, ARCHN = null, ARCHD = 90, ARCHK = 30, ARCHW = null, LIMIT = 50, FILTER = 'جديدة', SEL = new Set(), TAGS = [], TAGC = {}, TAGF = '', TAGT = 0;
+const show = id => ['pub','auth','inbox'].forEach(s => $(s).style.display = s===id ? 'block' : 'none');
+const disp = p => { p = String(p||''); return p.startsWith('966') ? '0' + p.slice(3) : p; };
+const ic = n => '<svg class="i"><use href="#'+n+'"/></svg>';
+function tg(id){ const b=$(id), on=b.style.display!=='block'; ['mBox','cBox'].forEach(x=>$(x).style.display='none'); if(on) b.style.display='block'; }
+
+/* الشعار: ضعي ملف الشعار باسم logo.png بجانب index.html — وإن لم يوجد يظهر الحرف «ف» */
+document.querySelectorAll('.bm').forEach(e => e.innerHTML = '<img class="logo" src="logo.png" alt="شعار جمعية فرقان" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><span class="lf">ف</span>');
+
+let tt; function toast(m,bad,ms){ const t=$('toast'); t.textContent=m; t.className='on'+(bad?' bad':''); clearTimeout(tt); tt=setTimeout(()=>t.className='',ms||3200); }
+function dlg(title,{text='',fields=[],ok='تأكيد',danger=false}={}){
+  return new Promise(res=>{
+    const d=$('dlg'); $('dT').textContent=title; $('dM').textContent=text;
+    const F=$('dF'); F.innerHTML='';
+    fields.forEach(f=>{const l=document.createElement('label');l.textContent=f.label;const i=document.createElement(f.area?'textarea':'input');if(!f.area)i.type=f.type||'text';i.value=f.value||'';i.autocomplete=f.ac||'off';i.id='df_'+f.k;if(f.m)i.inputMode=f.m;F.append(l,i);});
+    const b=$('dOk'); b.textContent=ok; b.className=danger?'btn solid-d':'btn';
+    let done=false; const fin=v=>{if(done)return;done=true;d.close();res(v);};
+    b.onclick=()=>{const o={};fields.forEach(f=>o[f.k]=$('df_'+f.k).value);fin(o);};
+    $('dNo').onclick=()=>fin(null); d.oncancel=e=>{e.preventDefault();fin(null);};
+    d.showModal(); const f1=F.querySelector('input,textarea'); if(f1)f1.focus();
+  });
+}
+/* الطلبات القرائية (لا تغيّر بيانات) تُعطى مهلة فلا يعلق التحديث الفوري أبدًا؛ أما الكتابة فتُحصى لنعرف متى نتجاهل تحميلًا قد يسبقها */
+const READS = new Set(['list','poll','remList','msgOne','keys','annList','annAll','archPage','profile','contactsInfo']);
+async function post(o,ms){
+  const wr = !READS.has(o&&o.action); let ctl=null, tm=0;
+  if(ms && typeof AbortController!=='undefined'){ ctl=new AbortController(); tm=setTimeout(()=>ctl.abort(),ms); }
+  if(wr){ WRITES++; WSEQ++; }
+  try{
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),signal:ctl?ctl.signal:undefined});
+    return await r.json();
+  } finally {
+    if(tm) clearTimeout(tm);
+    if(wr){ WSEQ++; if(--WRITES===0) schedulePoll(400); }   /* بعد انتهاء أي كتابة نفحص التغييرات فورًا */
+  }
+}
+/* آخر نسخة من العنصر بعد أي إعادة تحميل (النوافذ المفتوحة تحتفظ بنسخ قديمة) */
+const cur  = x => (x&&ALL.find(y=>y.id===x.id))||x;
+const curR = r => (r&&REMS.find(y=>y.id===r.id))||r;
+/* إن لم يتغيّر شيء آخر بين تحميلنا وكتابتنا نتبنّى علامة الخادم الجديدة فلا نُعيد التحميل بلا داعٍ، وإلا يكتشف الفحص التالي التغيير */
+const adoptCH = r => { if(r && r.cp!==undefined && r.cp===CH) CH=r.ch; };
+const adoptRC = r => { if(r && r.rp!==undefined && r.rp===RC) RC=r.rc; };
+/* للحذف: إن فشل الاتصال أو انشغل الخادم نعيد المحاولة مرة، ولا نعدّ الحذف ناجحًا إلا بتأكيد الخادم */
+async function postSafe(o){
+  for(let k=0;k<2;k++){
+    try{ const r=await post(o); if(r&&(r.ok||r.auth===false||k===1||!/ازدحام|timeout|Lock/i.test(r.error||''))) return r; }catch(e){ if(k===1) return {ok:false,error:'تعذّر الاتصال بالخادم، لم يتم الحذف.'}; }
+    await new Promise(res=>setTimeout(res,1500));
+  }
+  return {ok:false,error:'تعذّر الحذف.'};
+}
+
+/* ---------- صفحة الزائر ---------- */
+function pubFill(u){
+  $('pTitle').textContent = 'تواصل مع ' + u.name;
+  $('phoneTxt').textContent = disp(u.phone); $('phoneLink').href = 'tel:+' + u.phone;
+  $('mailTxt').textContent = u.email; $('mailLink').href = 'mailto:' + u.email;
+}
+async function initPublic(){
+  show('pub');
+  try{
+    const r = await (await fetch(API+'?action=profile&u='+encodeURIComponent(U))).json();
+    if(!r.ok){ $('pTitle').textContent = r.error||'الصفحة غير موجودة'; return; }
+    pubFill(r.user);
+  }catch(e){ $('pTitle').textContent = 'تعذّر تحميل الصفحة'; }
+}
+/* صفحة الزائر: تتحدّث بيانات التواصل تلقائيًا إن غيّرتها صاحبة الصفحة (دون المساس بما كتبه الزائر في النموذج) */
+async function pubRefresh(){
+  if(!U||document.hidden) return;
+  try{ const r = await (await fetch(API+'?action=profile&u='+encodeURIComponent(U))).json(); if(r&&r.ok&&r.user) pubFill(r.user); }catch(e){}
+}
+$('send').onclick = async () => {
+  const name=$('n').value.trim(), message=$('m').value.trim();
+  if(!name||!message){$('res').textContent='يرجى كتابة الاسم والرسالة.';return;}
+  $('send').disabled=true; $('res').textContent='جارٍ الإرسال…';
+  try{
+    const r = await post({action:'add',owner:U,name,phone:$('p').value.trim(),email:$('e').value.trim(),message});
+    if(r.ok){$('res').textContent='✅ تم إرسال رسالتكم بنجاح، شكرًا لتواصلكم.';['n','p','e','m'].forEach(i=>$(i).value='');}
+    else $('res').textContent=r.error||'تعذّر الإرسال.';
+  }catch(e){$('res').textContent='تعذّر الاتصال، يرجى المحاولة لاحقًا.';}
+  $('send').disabled=false;
+};
+
+/* ---------- إظهار/إخفاء كلمة المرور: يشمل كل حقل كلمة مرور، حتى ما يُنشأ لاحقًا داخل النوافذ ---------- */
+function pwWrap(i){
+  if(i.dataset.pw||i.type!=='password') return; i.dataset.pw='1';
+  const w=document.createElement('div'); w.className='pw'; i.parentNode.insertBefore(w,i); w.appendChild(i);
+  const b=document.createElement('button'); b.type='button'; b.className='pwt'; b.innerHTML=ic('ey'); b.setAttribute('aria-label','إظهار كلمة المرور'); b.setAttribute('aria-pressed','false');
+  b.onpointerdown=e=>e.preventDefault();   /* لا تفقد الخانة التركيز فلا يُغلق لوح المفاتيح في الجوال */
+  b.onclick=()=>{ const on=i.type==='password'; i.type=on?'text':'password'; pwSet(b,on); i.focus(); };
+  w.appendChild(b);
+}
+function pwSet(b,on){ b.classList.toggle('on',on); b.innerHTML=ic(on?'ex':'ey'); b.setAttribute('aria-label',on?'إخفاء كلمة المرور':'إظهار كلمة المرور'); b.setAttribute('aria-pressed',on?'true':'false'); }
+function pwReset(){ document.querySelectorAll('.pw').forEach(w=>{ const i=w.querySelector('input'),b=w.querySelector('.pwt'); if(i&&i.type==='text'){ i.type='password'; if(b) pwSet(b,false); } }); }
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.matches('input[type=password]')) pwWrap(n); n.querySelectorAll('input[type=password]').forEach(pwWrap); }))).observe(document.body,{childList:true,subtree:true});
+document.querySelectorAll('input[type=password]').forEach(pwWrap);
+
+/* ---------- الدخول والتسجيل ---------- */
+const tab=l=>{$('fLogin').style.display=l?'block':'none';$('fReg').style.display=l?'none':'block';$('tLogin').className=l?'on':'';$('tReg').className=l?'':'on';$('aRes').textContent='';};
+$('tLogin').onclick=()=>tab(true); $('tReg').onclick=()=>tab(false);
+async function authDone(r){
+  if(!r.ok){$('aRes').textContent=r.error||'تعذّر تنفيذ الطلب.';return;}
+  TOKEN=r.token; ME=r.user; pwReset();
+  try{localStorage.setItem('tok',TOKEN);localStorage.setItem('me',JSON.stringify(ME));}catch(e){}
+  openInbox();
+}
+$('doLogin').onclick=async()=>{
+  $('aRes').textContent='جارٍ الدخول…';
+  try{ authDone(await post({action:'login',identifier:$('li').value,password:$('lp').value})); }
+  catch(e){$('aRes').textContent='تعذّر الاتصال.';}
+};
+$('lp').onkeydown=e=>{if(e.key==='Enter')$('doLogin').click();};
+$('doReg').onclick=async()=>{
+  $('aRes').textContent='جارٍ إنشاء الحساب…';
+  try{ authDone(await post({action:'register',name:$('rn').value,phone:$('rp').value,email:$('re').value,password:$('rw').value})); }
+  catch(e){$('aRes').textContent='تعذّر الاتصال.';}
+};
+
+/* نسيت كلمة المرور: رمز يصل إلى البريد المسجّل ثم كلمة جديدة */
+$('forgot').onclick=async()=>{
+  const a=await dlg('استعادة كلمة المرور',{text:'اكتبي بريدك أو جوالك، وسيصلك رمز تحقق على البريد المسجّل في الحساب.',fields:[{k:'id',label:'البريد أو رقم الجوال',ac:'username',value:$('li').value}],ok:'إرسال الرمز'});
+  if(!a||!a.id.trim()) return;
+  try{ await post({action:'forgot',identifier:a.id}); }catch(e){ toast('تعذّر الاتصال.',1); return; }
+  toast('إن كان الحساب مسجّلًا فقد أُرسل الرمز إلى بريده.');
+  const b=await dlg('رمز التحقق وكلمة المرور الجديدة',{text:'أدخلي الرمز المكوّن من 6 أرقام (صالح 15 دقيقة). افحصي مجلد الرسائل غير المرغوبة إن لم يصل.',fields:[{k:'code',label:'رمز التحقق',m:'numeric'},{k:'pw',label:'كلمة المرور الجديدة (8 أحرف فأكثر)',type:'password',ac:'new-password'}],ok:'تغيير كلمة المرور'});
+  if(!b) return;
+  try{
+    const r=await post({action:'reset',identifier:a.id,code:b.code,password:b.pw});
+    if(r.ok){ $('li').value=a.id; $('lp').value=''; toast('تم تغيير كلمة المرور، سجّلي الدخول.'); } else toast(r.error||'تعذّر التغيير.',1);
+  }catch(e){ toast('تعذّر الاتصال.',1); }
+};
+/* ---------- حسابي: كلمة المرور + رقم الجوال + البريد ---------- */
+const saveMe=()=>{ try{localStorage.setItem('me',JSON.stringify(ME));}catch(e){} };
+function openAcct(){ if(!ME) return; $('aPh').textContent=disp(ME.phone); $('aEm').textContent=ME.email; $('adlg').showModal(); cnCount(); }
+/* ---------- أسماء جهات الاتصال: استيراد من ملف vcf / csv (يُقرأ داخل المتصفح فقط) ---------- */
+function cnQP(s){ try{ const b=[]; s.replace(/=([0-9A-Fa-f]{2})|([^=]+)|=/g,(m,h,c)=>{ if(h) b.push(parseInt(h,16)); else if(c) for(const x of new TextEncoder().encode(c)) b.push(x); return ''; }); return new TextDecoder('utf-8').decode(new Uint8Array(b)); }catch(e){ return s; } }
+function cnVcf(t){
+  const raw=t.replace(/\r\n?/g,'\n').split('\n'), lines=[];
+  for(let i=0;i<raw.length;i++){ let l=raw[i];
+    if(/QUOTED-PRINTABLE/i.test(l)){ while(l.endsWith('=')&&i+1<raw.length) l=l.slice(0,-1)+raw[++i]; }
+    else if(/^[ \t]/.test(l)&&lines.length){ lines[lines.length-1]+=l.slice(1); continue; }
+    lines.push(l); }
+  const out=[]; let c=null;
+  lines.forEach(l=>{
+    const u=l.trim().toUpperCase();
+    if(u==='BEGIN:VCARD'){ c={fn:'',n:'',org:'',tels:[]}; return; }
+    if(u==='END:VCARD'){ if(c){ const nm=c.fn||c.n||c.org; c.tels.forEach(p=>out.push({n:nm,p:p})); } c=null; return; }
+    if(!c) return; const k=l.indexOf(':'); if(k<1) return;
+    const head=l.slice(0,k), prop=head.split(';')[0].replace(/^.*\./,'').toUpperCase(); let v=l.slice(k+1);
+    if(/QUOTED-PRINTABLE/i.test(head)) v=cnQP(v);
+    if(prop==='FN') c.fn=v.replace(/\\([,;])/g,'$1').replace(/\\n/gi,' ').trim();
+    else if(prop==='N'){ const a=v.split(';'); c.n=[a[3],a[1],a[2],a[0],a[4]].map(x=>(x||'').replace(/\\([,;])/g,'$1').trim()).filter(Boolean).join(' '); }
+    else if(prop==='ORG') c.org=v.split(';')[0].trim();
+    else if(prop==='TEL') c.tels.push(v.replace(/^tel:/i,'').split(/;ext=|x\d+$/i)[0].trim());
+  });
+  return out;
+}
+function cnCsv(t){
+  t=t.replace(/^\uFEFF/,''); const first=t.split(/\r?\n/)[0]||'';
+  const cnt=ch=>first.split(ch).length, dl=cnt(';')>cnt(',')&&cnt(';')>=cnt('\t')?';':(cnt('\t')>cnt(',')?'\t':',');
+  const rows=[]; let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){ const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===dl){ r.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; r.push(f); f=''; if(r.some(x=>x.trim())) rows.push(r); r=[]; }
+    else f+=c; }
+  r.push(f); if(r.some(x=>x.trim())) rows.push(r);
+  if(!rows.length) return [];
+  const H=rows[0].map(x=>x.trim().toLowerCase()), isPh=h=>/phone|mobile|tel|جوال|هاتف|موبايل|رقم/.test(h)&&!/type|label|نوع/.test(h)&&!/\bfax\b/.test(h);
+  const pc=[]; H.forEach((h,i)=>{ if(isPh(h)) pc.push(i); });
+  const out=[];
+  if(pc.length){
+    const nm=H.findIndex(h=>/^(name|display name|full name|الاسم|اسم)$/.test(h));
+    const fi=H.findIndex(h=>/^(first name|given name|الاسم الأول)$/.test(h)), mi=H.findIndex(h=>/^(middle name|additional name)$/.test(h)), li=H.findIndex(h=>/^(last name|family name|اسم العائلة)$/.test(h)), oi=H.findIndex(h=>/organization.*name|^(company|organization)$/.test(h));
+    rows.slice(1).forEach(x=>{
+      let n=nm>=0?(x[nm]||'').trim():''; if(!n) n=[fi,mi,li].map(i=>i>=0?(x[i]||'').trim():'').filter(Boolean).join(' '); if(!n&&oi>=0) n=(x[oi]||'').trim();
+      pc.forEach(i=>String(x[i]||'').split(/\s*:::\s*/).forEach(p=>{ if(p.trim()) out.push({n:n,p:p.trim()}); }));
+    });
+  } else {   /* بلا عناوين: نبحث في كل صف عن خانة الرقم وخانة الاسم */
+    rows.forEach(x=>{ const pi=x.findIndex(v=>/^[+\d][\d\s()\-.]{6,}$/.test(v.trim())); if(pi<0) return; const n=x.filter((v,i)=>i!==pi&&v.trim())[0]||''; out.push({n:n.trim(),p:x[pi].trim()}); });
+  }
+  return out;
+}
+function cnParse(name,text){
+  const raw=/BEGIN:VCARD/i.test(text)?cnVcf(text):cnCsv(text), seen=new Set(), items=[];
+  raw.forEach(z=>{ const d=String(z.p||'').replace(/\D/g,''); if(d.length<8||!String(z.n||'').trim()) return; const k=d.slice(-9); if(seen.has(k)) return; seen.add(k); items.push({n:z.n.trim(),p:d}); });
+  return items;
+}
+
+let CNI=[];
+async function cnCount(){ try{ const r=await post({action:'contactsInfo',token:TOKEN}); if(r&&r.ok){ $('aCn').textContent=r.count?('تم استيراد '+r.count+' اسم'):'لم تُستورد أسماء بعد'; return r.count; } }catch(e){} return 0; }
+function cnOpen(){ CNI=[]; $('cnN').value=''; $('cnP').value=''; $('cnMSt').textContent=''; $('cnFile').value=''; $('cnGo').disabled=true; $('cnSt').textContent=''; $('cnDel').style.display='none'; $('adlg').close(); $('cndlg').showModal(); cnCount().then(n=>{ if(n){ $('cnDel').style.display=''; $('cnSt').textContent='لديك '+n+' اسمًا مستوردًا. استيراد ملف جديد يضيف الجديد ويحدّث الموجود.'; } }); }
+$('aCnB').onclick=cnOpen; $('cnX').onclick=()=>$('cndlg').close();
+$('cnFile').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; $('cnGo').disabled=true;
+  try{ CNI=cnParse(f.name,await f.text()); }catch(err){ CNI=[]; }
+  $('cnSt').textContent=CNI.length?('تم العثور على '+CNI.length+' جهة اتصال بأرقامها. اضغطي «استيراد».'):'لم أجد أرقامًا وأسماء في هذا الملف. تأكدي أنه ملف vCard (.vcf) أو CSV.'; $('cnGo').disabled=!CNI.length; };
+$('cnGo').onclick=async()=>{ if(!CNI.length) return; const b=$('cnGo'); b.disabled=true; let add=0,upd=0,done=0,total=0,full=false;
+  try{ for(let i=0;i<CNI.length;i+=800){ const r=await post({action:'contactsImport',token:TOKEN,items:CNI.slice(i,i+800)}); if(!r||!r.ok){ $('cnSt').textContent=(r&&r.error)||'تعذّر الاستيراد، حاولي مرة ثانية.'; b.disabled=false; return; } add+=r.added; upd+=r.updated; total=r.total; if(r.full) full=true; done=Math.min(CNI.length,i+800); $('cnSt').textContent='جارٍ الاستيراد… '+done+' من '+CNI.length; }
+    $('cnSt').textContent='تم: أُضيف '+add+' وتحدّث '+upd+'. المجموع '+total+' اسمًا.'+(full?' (وصلتِ للحد الأعلى، تم تجاهل الباقي)':''); $('aCn').textContent='تم استيراد '+total+' اسم'; $('cnDel').style.display=''; CNI=[]; toast('تم استيراد الأسماء'); load(true,true);
+  }catch(err){ $('cnSt').textContent='تعذّر الاتصال، حاولي مرة ثانية.'; b.disabled=false; } };
+const AR2EN=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+$('cnAdd').onclick=async()=>{ const nm=$('cnN').value.replace(/\s+/g,' ').trim(), ph=AR2EN($('cnP').value).replace(/\D/g,''), st=$('cnMSt'), b=$('cnAdd');
+  if(!nm){ st.textContent='اكتبي الاسم.'; return; } if(ph.length<8){ st.textContent='رقم الجوال غير صحيح.'; return; }
+  b.disabled=true; st.textContent='جارٍ الحفظ…';
+  try{ const r=await post({action:'contactsImport',token:TOKEN,items:[{n:nm,p:ph}]});
+    if(!r||!r.ok){ st.textContent=(r&&r.error)||'تعذّرت الإضافة، حاولي مرة ثانية.'; }
+    else if(r.full&&!r.added&&!r.updated){ st.textContent='وصلتِ للحد الأعلى ('+r.max+' اسم). احذفي الأسماء المستوردة أو استوردي قائمة أقل.'; }
+    else { st.textContent=r.added?('تمت إضافة «'+nm+'» ✓'):('تم تحديث اسم هذا الرقم إلى «'+nm+'» ✓'); $('cnN').value=''; $('cnP').value=''; $('aCn').textContent='تم استيراد '+r.total+' اسم'; $('cnDel').style.display=''; load(true,true); }
+  }catch(err){ st.textContent='تعذّر الاتصال، حاولي مرة ثانية.'; }
+  b.disabled=false; };
+$('cnDel').onclick=async()=>{ const a=await dlg('حذف الأسماء المستوردة',{text:'ستعود الأسماء لما كتبه المرسلون بأنفسهم في واتساب.',ok:'حذف',danger:true}); if(!a) return; const r=await post({action:'contactsClear',token:TOKEN}); if(r&&r.ok){ $('cnSt').textContent='تم حذف الأسماء المستوردة.'; $('aCn').textContent='لم تُستورد أسماء بعد'; $('cnDel').style.display='none'; load(true,true); } else toast((r&&r.error)||'تعذّر الحذف',1); };
+
+$('pwBtn').onclick=openAcct;
+$('aClose').onclick=()=>$('adlg').close();
+$('aPwB').onclick=()=>{ $('adlg').close(); changePw(); };
+$('aPhB').onclick=()=>{ $('adlg').close(); changePhone(); };
+$('aEmB').onclick=()=>{ $('adlg').close(); changeEmail(); };
+async function changePw(){
+  const a=await dlg('تغيير كلمة المرور',{fields:[{k:'c',label:'كلمة المرور الحالية',type:'password',ac:'current-password'},{k:'n',label:'كلمة المرور الجديدة (8 أحرف فأكثر)',type:'password',ac:'new-password'},{k:'n2',label:'تأكيد كلمة المرور الجديدة',type:'password',ac:'new-password'}],ok:'حفظ'});
+  if(!a) return;
+  if(a.n!==a.n2){ toast('تأكيد كلمة المرور غير مطابق.',1); return; }
+  try{ const r=await post({action:'changePassword',token:TOKEN,current:a.c,password:a.n}); if(r.ok){ TOKEN=r.token; try{localStorage.setItem('tok',TOKEN);}catch(e){} swSync(); toast('تم تغيير كلمة المرور.'); } else toast(r.error||'تعذّر التغيير.',1); }
+  catch(e){ toast('تعذّر الاتصال.',1); }
+}
+async function changePhone(){
+  const a=await dlg('تغيير رقم الجوال',{text:'الرقم الحالي: '+disp(ME.phone),fields:[{k:'p',label:'رقم الجوال الجديد',type:'tel',m:'tel',ac:'tel'},{k:'c',label:'كلمة المرور الحالية',type:'password',ac:'current-password'}],ok:'حفظ'});
+  if(!a) return;
+  try{
+    const r=await post({action:'changePhone',token:TOKEN,phone:a.p,current:a.c});
+    if(r.auth===false){ logout(); return; }
+    if(!r.ok){ toast(r.error||'تعذّر التغيير.',1); return; }
+    ME=Object.assign(ME,r.user); saveMe(); toast('تم تغيير رقم الجوال.');
+  }catch(e){ toast('تعذّر الاتصال.',1); }
+}
+async function changeEmail(){
+  const a=await dlg('تغيير البريد الإلكتروني',{text:'البريد الحالي: '+ME.email+'. سيصل رمز تحقق إلى البريد الجديد للتأكد من صحته.',fields:[{k:'e',label:'البريد الجديد',type:'email',ac:'email'},{k:'c',label:'كلمة المرور الحالية',type:'password',ac:'current-password'}],ok:'إرسال الرمز'});
+  if(!a) return;
+  try{
+    const r=await post({action:'emailCode',token:TOKEN,email:a.e,current:a.c});
+    if(r.auth===false){ logout(); return; }
+    if(!r.ok){ toast(r.error||'تعذّر إرسال الرمز.',1); return; }
+    const b=await dlg('رمز التحقق',{text:'أُرسل رمز من 6 أرقام إلى '+a.e.trim()+' (صالح 15 دقيقة). افحصي مجلد الرسائل غير المرغوبة إن لم يصل.',fields:[{k:'code',label:'رمز التحقق',m:'numeric'}],ok:'تأكيد التغيير'});
+    if(!b) return;
+    const r2=await post({action:'changeEmail',token:TOKEN,code:b.code});
+    if(r2.auth===false){ logout(); return; }
+    if(!r2.ok){ toast(r2.error||'تعذّر التغيير.',1); return; }
+    ME=Object.assign(ME,r2.user); saveMe();
+    toast(MAILAT?'تم تغيير البريد. لأن بريدك كان مرتبطًا، أعيدي الربط بالبريد الجديد من «ربط البريد».':'تم تغيير البريد الإلكتروني.',0,MAILAT?7000:0);
+  }catch(e){ toast('تعذّر الاتصال.',1); }
+}
+
+/* ---------- الصندوق ---------- */
+function openInbox(){
+  show('inbox'); admUi(); $('hi').textContent = 'أهلًا ' + ME.name;
+  $('myLink').textContent = location.origin + location.pathname + '?u=' + ME.id;
+  setView('msg'); badge();
+  const hm=/^#msg=(.+)$/.exec(location.hash);
+  if(hm){ history.replaceState(null,'',location.pathname+location.search); openConvById(decodeURIComponent(hm[1])); } else { load(); if(location.hash==='#rem'){ history.replaceState(null,'',location.pathname+location.search); setView('rem'); } }
+  loadRem(true); pushResync();
+}
+$('copy').onclick=()=>navigator.clipboard.writeText($('myLink').textContent).then(()=>toast('تم نسخ الرابط'));
+
+async function load(silent,force){
+  if(!silent) $('list').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  const inStar = FILTER===STAR, inArch = FILTER===ARCH;
+  if(inArch && silent && !force) return; /* الأرشيف لا يُعاد تحميله إلا عند تغيّره فعلًا (يتولى ذلك الفحص الدوري) */
+  const seq=++LSEQ, w0=WSEQ; LDN++;
+  try{
+    const tk=TOKEN; if(!tk) return;
+    const r = await post(inArch?{action:'list',token:tk,archive:true,limit:LIMIT}:{action:'list',token:tk,starred:inStar,limit:LIMIT,tag:TAGF},30000);
+    if(!TOKEN) return; /* خرجت المستخدمة أثناء التحميل */
+    if(r.auth===false){logout();return;}
+    if(seq!==LSEQ) return; /* وصل ردّ أحدث منه: لا نكتب فوقه بنسخة أقدم */
+    if(silent && (WRITES>0 || WSEQ!==w0)) return; /* كتابة جارية قد يسبقها هذا الردّ: نتجاهله ويُعاد التحميل في الفحص التالي */
+    if(!r.ok){if(!silent)$('list').textContent=r.error||'تعذّر التحميل.';return false;}
+    VERTXT = r.v ? ('إصدار الخادم: '+r.v) : 'تنبيه: الخادم يعمل بكود قديم، يرجى نشر إصدار جديد من Apps Script.'; $('ver').textContent = VERTXT + ' · إصدار الواجهة: ' + UIVER;
+    if(r.archDays) ARCHD=r.archDays;
+    if(r.archKeep) ARCHK=r.archKeep; ARCHW=r.archWarn||null; setTimeout(archAlert,700);
+    if(inArch){ ALL=r.rows; ARCHN=r.total||0; if(r.ar!==undefined) ARC=r.ar; ARCPRE={rows:r.rows,total:ARCHN,ar:r.ar}; render(); return true; }
+    ALL=r.rows; TAGS=r.tl||TAGS; TAGC=r.tc||{}; TAGT=r.total||0; if(TAGF&&!TAGS.includes(TAGF)) TAGF=''; STARN=r.starredCount||0; COUNTS=r.counts||{}; MAILAT=r.mail||0; CH=r.ch||0; mailBtn(); if(!inStar&&!TAGF) MSGBAK=ALL; render(); if(!ARCSCH){ ARCSCH=1; setTimeout(prefetchArch,4000); } return true;
+  }catch(e){if(!silent)$('list').textContent='تعذّر تحميل الرسائل.'; return false;}
+  finally{ LDN--; }
+}
+/* جلب مسبق للأرشيف بعد استقرار الصفحة (في ذاكرة الصفحة فقط) فيفتح فورًا عند الضغط عليه */
+async function prefetchArch(){
+  const tk=TOKEN; if(!tk) return;
+  try{
+    const r=await post({action:'list',token:tk,archive:true,limit:50},30000);
+    if(r&&r.ok&&TOKEN===tk&&FILTER!==ARCH){ ARCPRE={rows:r.rows,total:r.total||0,ar:r.ar}; if(ARCHN==null){ ARCHN=ARCPRE.total; render(); } }
+  }catch(e){}
+}
+/* أثناء عرض الأرشيف: نحدّث الأعداد والتصنيفات فقط (بطلب خفيف) كي تبقى الإحصائيات صحيحة دون المساس بقائمة الأرشيف */
+async function loadCounts(){
+  const tk=TOKEN; if(!tk) return;
+  const w0=WSEQ; LDN++;
+  try{
+    const r = await post({action:'list',token:tk,starred:false,limit:1,tag:''},30000);
+    if(!TOKEN) return;
+    if(r.auth===false){logout();return;}
+    if(WRITES>0||WSEQ!==w0) return;
+    if(!r.ok) return false;
+    TAGS=r.tl||TAGS; TAGC=r.tc||{}; STARN=r.starredCount||0; COUNTS=r.counts||{}; MAILAT=r.mail||0; CH=r.ch||0; mailBtn(); if(FILTER===ARCH) render(); return true;
+  }catch(e){ return false; }
+  finally{ LDN--; }
+}
+/* ---------- البحث في الرسائل ---------- */
+let QS='', QT=0, QD='';
+const nz = t => String(t||'').toLowerCase()
+  .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+function qmatch(x){
+  const ph=String(x.phone||''), hay=nz([x.name,ph,disp(ph),x.email,x.message,x.note,(x.tags||[]).join(' '),x.source].join(' '));
+  if(hay.indexOf(QS)>=0) return true;
+  return QD.length>=3 && (ph.replace(/\D/g,'').indexOf(QD)>=0 || disp(ph).replace(/\D/g,'').indexOf(QD)>=0);
+}
+function clearSearch(){ QS=''; QD=''; const q=$('q'); if(q) q.value=''; }
+$('q').addEventListener('input',()=>{
+  clearTimeout(QT);
+  QT=setTimeout(()=>{
+    const raw=$('q').value; QS=nz(raw); QD=/^[\d\s+\-()٠-٩]+$/.test(raw.trim())?nz(raw).replace(/\D/g,''):'';
+    if(QS&&LIMIT<1000){ LIMIT=1000; render(); load(true,FILTER===ARCH); } else render();   /* البحث يشمل أحدث 1000 رسالة */
+  },200);
+});
+const srcIc = s => s==='واتساب'?'wa':s==='البريد'?'ml':'fm';
+function render(){
+  const inStar = FILTER===STAR, inArch = FILTER===ARCH, inTag = !!TAGF, cnt=s=>COUNTS[s]||0, SUM=Object.values(COUNTS).reduce((a,b)=>a+b,0);
+  $('stats').innerHTML='<div class="card stat"><b>'+cnt('جديدة')+'</b><span>رسائل جديدة</span></div><div class="card stat o"><b>'+cnt('تم الرد')+'</b><span>تم الرد</span></div><div class="card stat w"><b>'+cnt('لم يُرد عليها')+'</b><span>لم يُرد عليها</span></div>';
+  const f=$('filters'); f.innerHTML='';
+  [...STATUSES,STAR,ARCH].forEach(s=>{
+    const c = s===STAR?STARN:s===ARCH?ARCHN:cnt(s);
+    const b=document.createElement('button'); b.className='chip'+(s===FILTER&&!TAGF?' on':''); b.innerHTML=(s===STAR?ic('st')+' ':'')+s+(c==null?'':' ('+c+')');
+    b.onclick=()=>{
+      if(QS) clearSearch(); const from=FILTER, hadTag=!!TAGF, sw=hadTag||from===STAR||s===STAR||from===ARCH||s===ARCH;
+      if(from!==ARCH&&from!==STAR&&!hadTag) MSGBAK=ALL;   /* نحتفظ بآخر قائمة رسائل لنعرضها فورًا عند الرجوع */
+      TAGF=''; FILTER=s; SEL.clear(); if(sw)LIMIT=50;
+      if(!sw){ render(); return; }
+      /* نعرض فورًا ما لدينا ثم نُحدّث بصمت من الخادم دون مربعات تحميل */
+      if(s===ARCH){ if(ARCPRE){ ALL=ARCPRE.rows; ARCHN=ARCPRE.total; if(ARCPRE.ar!==undefined) ARC=ARCPRE.ar; render(); load(true,true); } else load(); return; }
+      if(s===STAR){ const base=MSGBAK||(from===ARCH?[]:ALL); ALL=base.filter(x=>x.starred); if(!ALL.length&&STARN){ load(); return; } render(); load(true); return; }
+      if(MSGBAK&&MSGBAK.length){ ALL=MSGBAK; render(); load(true); } else load();
+    }; f.appendChild(b);
+  });
+  renderTag();
+  const an=$('archNote'); an.textContent = inStar ? '' : inArch
+    ? 'الرسائل المؤرشفة تبقى '+ARCHK+' يومًا من تاريخ نقلها إلى الأرشيف ثم تُحذف نهائيًا. تُعرض للاطّلاع والحذف فقط.'
+    : 'تنبيه: الرسائل الأقدم من '+ARCHD+' يومًا تُنقل تلقائيًا إلى «الأرشيف» وتبقى فيه '+ARCHK+' يومًا ثم تُحذف، وتبقى الرسائل المميّزة بنجمة ظاهرة دائمًا.';
+  if(inTag){ an.textContent=''; const bn=document.createElement('div'); bn.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--ink);font-size:15px';
+    const tt=document.createElement('b'); tt.textContent='التصنيف: '+TAGF+' ('+TAGT+')'; const bk=document.createElement('button'); bk.className='btn ghost sm'; bk.textContent='كل التصنيفات'; bk.onclick=()=>{TAGF='';setView('tag');load(true);}; bn.append(tt,bk); an.appendChild(bn); }
+  if(inArch){
+    const box=document.createElement('div'); box.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px';
+    if(ARCHW&&ARCHW.n&&ARCHN){ const w=document.createElement('span'); w.style.cssText='flex:1 1 240px;padding:10px 12px;border-radius:10px;border-right:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink)'; w.textContent='⚠️ '+ARCHW.n+' رسالة ستُحذف نهائيًا '+archLeftTxt(ARCHW.at)+'. حمّلي نسخة منها قبل ذلك.'; box.appendChild(w); }
+    if(ARCHN){ const b=document.createElement('button'); b.className='btn sm'; b.innerHTML=ic('dn')+'تحميل رسائل الأرشيف'; b.onclick=downloadArchive; box.appendChild(b); }
+    an.appendChild(box);
+  }
+  const L=$('list'); L.innerHTML='';
+  const rows=(QS?ALL.filter(qmatch):ALL.filter(x=>inStar||inArch||inTag||x.status===FILTER)).sort((a,b)=>(new Date(b.date)||0)-(new Date(a.date)||0));
+  const vis=new Set(rows.map(x=>x.id)); SEL.forEach(id=>{if(!vis.has(id))SEL.delete(id);});
+  const more=()=>{if(QS) return; const tot=inTag?TAGT:inArch?ARCHN:inStar?STARN:(FILTER==='جديدة'||STATUSES.includes(FILTER)?cnt(FILTER):SUM), left=tot-rows.length; if(left>0){const m=document.createElement('button');m.className='btn ghost';m.style.cssText='display:flex;margin:12px auto';m.textContent='عرض الأقدم ('+left+')';m.onclick=()=>{LIMIT+=100;load();};L.appendChild(m);}};
+  if(!rows.length){L.innerHTML='<div class="empty">'+ic('in')+'<p>'+(QS?'لا توجد نتائج مطابقة للبحث.':inArch?'لا توجد رسائل مؤرشفة.':inStar?'لا توجد رسائل مميزة بنجمة.':'لا توجد رسائل هنا.')+'</p></div>';more();return;}
+
+  /* شريط التحديد والإجراءات الجماعية */
+  const bar=document.createElement('div'); bar.className='card selbar';
+  const all=document.createElement('label'); all.className='ck';
+  const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=SEL.size===rows.length; cb.indeterminate=SEL.size>0&&SEL.size<rows.length;
+  cb.onchange=()=>{SEL.clear(); if(cb.checked) rows.forEach(x=>SEL.add(x.id)); render();};
+  all.appendChild(cb); all.appendChild(document.createTextNode(SEL.size?('تم تحديد '+SEL.size+' من '+rows.length):'تحديد الكل ('+rows.length+')'));
+  bar.appendChild(all);
+  if(SEL.size){
+    const picked=rows.filter(x=>SEL.has(x.id)), allStar=picked.every(x=>x.starred);
+    const bb=(cl,ico,t,fn)=>{const b=document.createElement('button');b.className='btn sm '+cl;b.innerHTML=ic(ico)+t;b.onclick=fn;bar.appendChild(b);};
+    bb('','ck','تم الرد',()=>bulk('status',picked,'تم الرد'));
+    bb('ghost','st',allStar?'إزالة النجمة':'تمييز بنجمة',()=>bulk('star',picked,!allStar));
+    bb('danger','tr','حذف',()=>bulk('delete',picked));
+  }
+  if(QS){ const qn=document.createElement('p'); qn.style.cssText='margin:0 2px 10px;font-size:13px;color:var(--mut)'; qn.textContent='نتائج البحث ('+rows.length+')'+(ALL.length>=1000?' — يشمل أحدث 1000 رسالة':''); L.appendChild(qn); }
+  if(!inArch) L.appendChild(bar);
+
+  rows.forEach(x=>{
+    const cls = x.status==='تم الرد'?'replied':x.status==='لم يُرد عليها'?'left':x.status==='جديدة'?'new':'';
+    const d=document.createElement('div'); d.className='card item s'+srcIc(x.source)+' '+cls+(SEL.has(x.id)?' picked':''); d.dataset.mid=x.id;
+    const date=new Date(x.date).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'});
+    d.innerHTML='<div class="av"></div><div><div class="hd"><label class="ck"'+(inArch?' style="pointer-events:none"':'')+'><input type="checkbox" class="pk"'+(inArch?' style="display:none"':'')+'><b></b><span class="star" style="display:none">'+ic('st')+'</span></label><span class="date">'+date+'</span></div><div class="meta"></div><div class="body"></div><div class="note" style="display:none"></div><div class="badges"><span class="bd">'+ic(srcIc(x.source))+(x.source||'النموذج')+'</span><span class="bd s">'+x.status+'</span></div><div class="acts"></div></div>';
+    const pk=d.querySelector('.pk'); pk.checked=SEL.has(x.id); pk.onchange=()=>{pk.checked?SEL.add(x.id):SEL.delete(x.id); render();};
+    if(x.starred) d.querySelector('.star').style.display='inline-flex';
+    d.querySelector('b').textContent=x.name; d.querySelector('.av').textContent=(x.name||'؟').trim().charAt(0);
+    const meta=d.querySelector('.meta');
+    if(x.phone){const a=document.createElement('a');a.href='tel:'+x.phone;a.textContent=disp(x.phone);a.style.direction='ltr';meta.appendChild(a);}
+    if(x.email){const a=document.createElement('a');a.href='mailto:'+x.email;a.textContent=x.email;meta.appendChild(a);}
+    d.querySelector('.body').textContent=x.message;
+    if(x.note){const n=d.querySelector('.note');n.style.display='block';n.textContent='ملاحظة: '+x.note;}
+    const pr=REMS.filter(q=>q.msgId===x.id&&!q.done).sort((a,b)=>a.due-b.due)[0];
+    if(pr){const bd=document.createElement('span');bd.className='bd '+(pr.due<=Date.now()?'bad':'warn');bd.innerHTML=ic('al');bd.appendChild(document.createTextNode('تذكير: '+fmtDue(pr.due)));d.querySelector('.badges').appendChild(bd);}
+    if(inArch&&x.exp){const dl=Math.max(0,Math.ceil((x.exp-Date.now())/DAYMS)),bd=document.createElement('span');bd.className='bd '+(dl<=7?'bad':'s');bd.textContent='تُحذف من الأرشيف '+archLeftTxt(x.exp);d.querySelector('.badges').appendChild(bd);}
+    (x.tags||[]).forEach(n=>{const bd=document.createElement('span');bd.className='bd';tagPaint(bd,n);bd.style.cursor='pointer';bd.title='عرض رسائل هذا التصنيف';bd.appendChild(document.createTextNode(n));bd.onclick=()=>tagFilter(n);d.querySelector('.badges').appendChild(bd);});
+    const acts=d.querySelector('.acts');
+    const mk=(cl,ico,t,fn)=>{const b=document.createElement('button');b.className='btn sm '+cl;b.innerHTML=ico?ic(ico)+t:t;b.onclick=fn;acts.appendChild(b);};
+    const gm=x.source==='البريد'?gmailUrl(x):'';
+    if(gm){ const bd=d.querySelector('.body'); bd.style.cursor='pointer'; bd.title='افتح الرسالة في Gmail'; bd.onclick=()=>window.open(gm,'_blank','noopener'); mk('ghost','in','فتح في Gmail',()=>window.open(gm,'_blank','noopener')); }
+    if(x.source==='واتساب'&&x.phone) mk('ghost','wa','فتح واتساب',()=>window.open('https://wa.me/'+String(x.phone).replace(/\D/g,''),'_blank','noopener'));
+    mk('ghost','cp','نسخ الرسالة',()=>copyMsg(x));
+    if(inArch){ mk('danger','tr','حذف',()=>delArch(x)); L.appendChild(d); return; }
+    STATUSES.filter(s=>s!==x.status&&s!=='جديدة').forEach(s=>mk('',s==='تم الرد'?'ck':'',s,()=>upd(x,{status:s})));
+    mk('ghost','nt','ملاحظة',async()=>{const a=await dlg('ملاحظة',{fields:[{k:'t',label:'اكتبي الملاحظة',area:1,value:x.note||''}],ok:'حفظ'}); if(a) upd(x,{note:a.t});});
+    mk('ghost','al','ذكّرني',()=>remindFor(x));
+    mk('ghost','tg','تصنيف',()=>tagDlg(x));
+    mk('ghost'+(x.starred?' on':''),'st',x.starred?'إزالة النجمة':'تمييز بنجمة',()=>star(x,!x.starred));
+    mk('danger','tr','حذف',()=>del(x));
+    L.appendChild(d);
+  });
+  if(FOCUS){ const el=L.querySelector('[data-mid="'+String(FOCUS).replace(/([\\"])/g,'\\$1')+'"]'); if(el){ el.scrollIntoView({block:'center',behavior:'smooth'}); el.classList.add('flash'); } FOCUS=null; }
+  more();
+}
+/* رابط محادثة Gmail: معرّف الرسالة في الموقع يحمل معرّف محادثة Gmail في آخره، والحساب يُحدَّد ببريدها المسجّل حتى لا يُفتح حساب آخر مسجّل في المتصفح */
+const gmailUrl=x=>{ const t=String(x&&x.id||'').split('_').slice(2).join('_'); return t?'https://mail.google.com/mail/?authuser='+encodeURIComponent((ME&&ME.email)||'0')+'#all/'+encodeURIComponent(t):''; };
+/* ===== التصنيفات ===== */
+const TCOL={'عاجل':['#B83232','#FCE4E4'],'مهم':['#A66A13','#FFF0D6'],'استفسار':['#3569A8','#E5EFFB'],'طلب':['#73549A','#E8E2F2'],'تعميم':['#47765A','#E3EDE7'],'مالي':['#287969','#DDF1EC'],'إداري':['#865B55','#F0E6E4'],'متابعة':['#626879','#E8E9ED']};
+const tagCol=n=>TCOL[n]||TCOL['متابعة'];
+const tagDot=n=>{const s=document.createElement('span');s.className='tgd';s.style.background=tagCol(n)[0];return s;};
+const tagPaint=(el,n)=>{const c=tagCol(n);el.style.color=c[0];el.style.background=c[1];};
+const tagClean=s=>String(s||'').replace(/[|\n]/g,' ').trim().slice(0,24);
+function tagFilter(n){ clearSearch(); if(FILTER===ARCH||FILTER===STAR) FILTER='جديدة'; TAGF=(TAGF===n&&VIEW==='msg')?'':n; SEL.clear(); LIMIT=50; setView('msg'); load(); }
+function renderTag(){
+  const g=$('tgGrid'); if(!g) return; g.innerHTML='';
+  if(!TAGS.length){ g.innerHTML='<div class="empty"><p>لا توجد تصنيفات. اضغطي «إدارة التصنيفات» لإضافة تصنيف.</p></div>'; return; }
+  TAGS.forEach(n=>{ const b=document.createElement('button'); b.className='tgc'; const h=document.createElement('b'); h.appendChild(tagDot(n)); h.appendChild(document.createTextNode(n)); h.style.color=tagCol(n)[0];
+    const c=document.createElement('span'); c.className='bd'; tagPaint(c,n); c.textContent=(TAGC[n]||0)+' رسالة'; b.append(h,c); b.onclick=()=>tagFilter(n); g.appendChild(b); });
+}
+function tgBox(title){ let d=$('tgd'); if(!d){d=document.createElement('dialog');d.id='tgd';document.body.appendChild(d);} d.innerHTML=''; const h=document.createElement('h3'); h.textContent=title; d.appendChild(h); return d; }
+function tgBtn(cls,txt,fn){ const b=document.createElement('button'); b.className='btn '+cls; b.textContent=txt; b.onclick=fn; return b; }
+function tgAddRow(onAdd){ const A=document.createElement('div'); A.className='tga'; const i=document.createElement('input'); i.placeholder='تصنيف جديد…'; i.maxLength=24;
+  const go=()=>{const n=tagClean(i.value); if(n){i.value=''; onAdd(n);}}; i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go();}};
+  A.append(i,tgBtn('ghost','إضافة',go)); return A; }
+async function tagDlg(x){
+  const d=tgBox('اختيار تصنيف'), sel=new Set(x.tags||[]), L=document.createElement('div'); L.className='tgs';
+  const sub=document.createElement('p'); sub.textContent='يمكنك اختيار أكثر من تصنيف للرسالة.'; d.appendChild(sub);
+  const draw=()=>{ L.innerHTML=''; if(!TAGS.length) L.textContent='لا توجد تصنيفات، أضيفي تصنيفًا جديدًا.';
+    TAGS.forEach(n=>{ const col=tagCol(n), on=sel.has(n), r=document.createElement('button'); r.type='button'; r.className='tgo'; tagPaint(r,n); r.style.borderColor=on?col[0]:'transparent';
+      const s=document.createElement('span'); s.className='tn'; s.textContent=n;
+      const i=document.createElement('span'); i.className='tgi'; i.style.background=col[0]; if(on) i.innerHTML=ic('ck');
+      r.append(s,i); r.onclick=()=>{ on?sel.delete(n):sel.add(n); draw(); }; L.appendChild(r); }); };
+  draw(); d.appendChild(L);
+  d.appendChild(tgAddRow(async n=>{ if(!TAGS.includes(n)){ const r=await post({action:'tagSave',token:TOKEN,list:[...TAGS,n]}); if(!r.ok){toast(r.error||'تعذّرت الإضافة',1);return;} TAGS=r.list; } sel.add(n); draw(); }));
+  const act=document.createElement('div'); act.className='dact';
+  const ok=tgBtn('','حفظ',async()=>{ ok.disabled=true; const r=await post({action:'tagSet',token:TOKEN,id:x.id,tags:TAGS.filter(n=>sel.has(n))}); ok.disabled=false;
+    if(!r.ok){toast(r.error||'تعذّر الحفظ',1);return;} cur(x).tags=r.tags; d.close(); render(); adoptCH(r); });
+  act.append(ok,tgBtn('ghost','إلغاء',()=>d.close())); d.appendChild(act); d.showModal();
+}
+async function tagManage(){
+  const d=tgBox('إدارة التصنيفات'), items=TAGS.map(n=>({o:n,n})), L=document.createElement('div'); L.className='tgl';
+  const draw=()=>{ L.innerHTML=''; items.forEach((it,i)=>{ const r=document.createElement('div'); r.className='tgr'; r.style.cursor='default'; const s=document.createElement('span'); s.className='tn'; s.textContent=it.n; r.appendChild(tagDot(it.n));
+    const e=tgBtn('ghost sm','تعديل',async()=>{ const a=await dlg('تعديل اسم التصنيف',{fields:[{k:'t',label:'الاسم الجديد',value:it.n}],ok:'حفظ'}); const n=a&&tagClean(a.t); if(n&&!items.some(z=>z!==it&&z.n===n)){it.n=n;draw();} });
+    const x=tgBtn('danger sm','حذف',()=>{items.splice(i,1);draw();}); r.append(s,e,x); L.appendChild(r); }); };
+  draw(); d.appendChild(L);
+  d.appendChild(tgAddRow(n=>{ if(!items.some(z=>z.n===n)) items.push({o:null,n}); draw(); }));
+  const act=document.createElement('div'); act.className='dact';
+  const ok=tgBtn('','حفظ',async()=>{
+    const removed=TAGS.filter(n=>!items.some(z=>z.o===n));
+    if(removed.length){ const c=await dlg('حذف تصنيفات',{text:'سيُزال من كل الرسائل: '+removed.join('، '),ok:'متابعة',danger:true}); if(!c) return; }
+    const renames={}; items.forEach(z=>{if(z.o&&z.o!==z.n) renames[z.o]=z.n;});
+    ok.disabled=true; const r=await post({action:'tagSave',token:TOKEN,list:items.map(z=>z.n),renames}); ok.disabled=false;
+    if(!r.ok){toast(r.error||'تعذّر الحفظ',1);return;} TAGS=r.list; if(TAGF&&renames[TAGF]) TAGF=renames[TAGF]; d.close(); load(); });
+  act.append(ok,tgBtn('ghost','إلغاء',()=>d.close())); d.appendChild(act); d.showModal();
+}
+async function upd(x,patch){
+  x=cur(x);
+  if(patch.status&&patch.status!==x.status){COUNTS[x.status]=Math.max(0,(COUNTS[x.status]||0)-1);COUNTS[patch.status]=(COUNTS[patch.status]||0)+1;}
+  Object.assign(x,patch); render();
+  const r=await post({action:'update',token:TOKEN,id:x.id,...patch});
+  if(r.auth===false){logout();return;}
+  if(!r.ok){toast(r.error||'تعذّر الحفظ',1);load();return;}
+  adoptCH(r);
+}
+async function star(x,on){
+  x=cur(x); if(!!x.starred===!!on) return;
+  x.starred=on; STARN=Math.max(0,STARN+(on?1:-1));
+  if(!on&&FILTER===STAR) ALL=ALL.filter(y=>y.id!==x.id);
+  render(); toast(on?'تم التمييز بنجمة':'أُزيلت النجمة');
+  const r=await post({action:'update',token:TOKEN,id:x.id,starred:on});
+  if(r.auth===false){logout();return;}
+  if(!r.ok){toast(r.error||'تعذّر الحفظ',1);load();return;}
+  adoptCH(r);
+}
+async function delArch(x){
+  if(!await dlg('حذف الرسالة',{text:'سيتم حذف هذه الرسالة المؤرشفة نهائيًا ولا يمكن استرجاعها.',ok:'حذف نهائي',danger:true})) return;
+  x=cur(x);
+  ALL=ALL.filter(y=>y.id!==x.id); ARCHN=Math.max(0,(ARCHN||0)-1);
+  if(ARCHW){ if(!ARCHN) ARCHW=null; else if(x.exp&&x.exp-Date.now()<=7*DAYMS) ARCHW.n=Math.max(0,ARCHW.n-1); }
+  render();
+  const r=await postSafe({action:'archDelete',token:TOKEN,id:x.id});
+  if(r.auth===false){logout();return;}
+  (r.ok||r.error==='الرسالة غير موجودة.')?toast('تم الحذف نهائيًا'):(toast(r.error||'تعذّر الحذف',1),load());
+}
+async function del(x){
+  if(!await dlg('حذف الرسالة',{text:'سيتم حذف هذه الرسالة نهائيًا من الشيت ولا يمكن استرجاعها.',ok:'حذف نهائي',danger:true})) return;
+  x=cur(x);
+  ALL=ALL.filter(y=>y.id!==x.id); COUNTS[x.status]=Math.max(0,(COUNTS[x.status]||0)-1); if(x.starred) STARN=Math.max(0,STARN-1);
+  SEL.delete(x.id); render();
+  const r=await postSafe({action:'delete',token:TOKEN,id:x.id});
+  if(r.auth===false){logout();return;}
+  (r.ok||r.error==='الرسالة غير موجودة.')?(toast('تم الحذف نهائيًا'),adoptCH(r)):(toast(r.error||'تعذّر الحذف',1),load());
+}
+/* نسخ نص الرسالة */
+async function copyMsg(x){
+  const t=String(x.message||'');
+  try{ await navigator.clipboard.writeText(t); toast('تم نسخ الرسالة'); }
+  catch(e){
+    try{ const a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast('تم نسخ الرسالة'); }
+    catch(e2){ toast('تعذّر نسخ الرسالة',1); }
+  }
+}
+/* حذف جماعي فيه رسائل مميزة بنجمة: نسأل هل تُحذف أم تُستثنى */
+function delStarChoice(n,ns){
+  return new Promise(res=>{
+    const d=$('dlg'); $('dT').textContent='حذف الرسائل المحددة';
+    $('dM').textContent='من الرسائل المحددة ('+n+') يوجد '+ns+' مميزة بنجمة. اختاري طريقة الحذف (الحذف نهائي ولا يمكن استرجاعه):';
+    $('dF').innerHTML='';
+    const act=d.querySelector('.dact'), ok=$('dOk'), no=$('dNo');
+    const keep=document.createElement('button'); keep.type='button'; keep.className='btn';
+    keep.textContent='حذف جميع الرسائل باستثناء المميزة بنجمة ('+(n-ns)+')'; if(n-ns<=0) keep.style.display='none';
+    ok.textContent='حذف جميع الرسائل دون استثناء ('+n+')'; ok.className='btn solid-d';
+    act.insertBefore(keep,ok);
+    let done=false; const fin=v=>{ if(done) return; done=true; keep.remove(); d.close(); res(v); };
+    keep.onclick=()=>fin('skip'); ok.onclick=()=>fin('all'); no.onclick=()=>fin(null);
+    d.oncancel=e=>{e.preventDefault();fin(null);};
+    d.showModal();
+  });
+}
+/* إجراء جماعي على الرسائل المحددة */
+async function bulk(op,picked,value){
+  if(op==='delete'){
+    const stp=picked.filter(x=>x.starred);
+    if(stp.length){
+      const c=await delStarChoice(picked.length,stp.length);
+      if(!c) return;
+      if(c==='skip'){ picked=picked.filter(x=>!x.starred); SEL=new Set(picked.map(x=>x.id)); }
+    } else if(!await dlg('حذف الرسائل المحددة',{text:'سيتم حذف '+picked.length+' رسالة نهائيًا من الشيت ولا يمكن استرجاعها.',ok:'حذف نهائي',danger:true})) return;
+  }
+  const n=picked.length, ids=picked.map(x=>x.id);
+  picked=picked.map(cur);
+  picked.forEach(x=>{
+    if(op==='status'){ if(x.status!==value){COUNTS[x.status]=Math.max(0,(COUNTS[x.status]||0)-1);COUNTS[value]=(COUNTS[value]||0)+1;} x.status=value; }
+    else if(op==='star'){ if(!!x.starred!==value) STARN=Math.max(0,STARN+(value?1:-1)); x.starred=value; }
+    else { COUNTS[x.status]=Math.max(0,(COUNTS[x.status]||0)-1); if(x.starred) STARN=Math.max(0,STARN-1); }
+  });
+  if(op==='delete') ALL=ALL.filter(x=>!SEL.has(x.id));
+  if(op==='star'&&!value&&FILTER===STAR) ALL=ALL.filter(x=>!SEL.has(x.id));
+  SEL.clear(); render();
+  const r=await postSafe({action:'bulk',token:TOKEN,op,ids,value});
+  if(r.auth===false){logout();return;}
+  r.ok?toast(op==='delete'?'تم الحذف نهائيًا':op==='star'?(value?'تم التمييز بنجمة':'أُزيلت النجمة'):'تم تحديث '+n+' رسالة'):toast(r.error||'تعذّر تنفيذ الإجراء',1);
+  load(true);
+}
+
+async function getKey(){ if(!KEY){ const r=await post({action:'keys',token:TOKEN}); if(r.auth===false){logout();return '';} KEY=r.key||''; } return KEY; }
+const cp=(id,btn)=>navigator.clipboard.writeText($(id).textContent).then(()=>toast('تم النسخ'));
+function mailBtn(){ const ok=MAILAT&&Date.now()-MAILAT<7200000; $('mLbl').textContent=ok?'البريد مرتبط ✓':'ربط البريد'; }
+const MCORE = "const PROP_ = () => PropertiesService.getUserProperties();\n\nfunction post_(api, payload) {\n  try {\n    const r = UrlFetchApp.fetch(api, {\n      method: 'post',\n      contentType: 'text/plain;charset=utf-8',\n      payload: payload,\n      followRedirects: true,\n      muteHttpExceptions: true\n    });\n    const code = r.getResponseCode();\n    const txt = r.getContentText();\n    try {\n      const j = JSON.parse(txt);\n      j._http = code;\n      return j;\n    } catch (je) {\n      return { ok: false, _http: code, _raw: txt.slice(0, 180) };\n    }\n  } catch (e) {\n    return { ok: false, _err: String(e) };\n  }\n}\n\nfunction getFallback_(api, key, em, items) {\n  try {\n    const b64 = Utilities.base64EncodeWebSafe(Utilities.newBlob(JSON.stringify(items)).getBytes());\n    const url = api + '?action=mailIn&k=' + encodeURIComponent(key) + '&em=' + encodeURIComponent(em) + '&items=' + encodeURIComponent(b64);\n    if (url.length > 7500) return null;\n    const r = UrlFetchApp.fetch(url, { followRedirects: true, muteHttpExceptions: true });\n    return JSON.parse(r.getContentText());\n  } catch (e) { return null; }\n}\n\nfunction refresh_(c) {\n  try {\n    const html = UrlFetchApp.fetch(c.site + (c.site.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { muteHttpExceptions: true }).getContentText();\n    const m = html.match(/const API = '(https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[\\w-]+\\/exec)'/);\n    if (m) { PROP_().setProperty('API', m[1]); return m[1]; }\n  } catch (e) {}\n  return '';\n}\n\n// قراءة البريد عبر Gmail API (خدمة متقدمة): حصتها أكبر بكثير من GmailApp ومنفصلة عنها\nfunction listThreads_(q) {\n  if (typeof Gmail === 'undefined') throw new Error('فعّلي خدمة Gmail API: من القائمة اليسرى الخدمات (+) ← Gmail API ← إضافة');\n  const r = Gmail.Users.Threads.list('me', { q: q, maxResults: 25 });\n  return r.threads || [];\n}\nfunction hdr_(m, name) {\n  const h = ((m && m.payload && m.payload.headers) || []).find(x => String(x.name).toLowerCase() === name.toLowerCase());\n  return h ? h.value : '';\n}\nfunction bodyOf_(p) {\n  if (!p) return '';\n  if (p.mimeType === 'text/plain' && p.body && p.body.data) {\n    try { return Utilities.newBlob(Utilities.base64DecodeWebSafe(p.body.data)).getDataAsString('UTF-8'); } catch (e) { return ''; }\n  }\n  const parts = p.parts || [];\n  for (let i = 0; i < parts.length; i++) { const t = bodyOf_(parts[i]); if (t) return t; }\n  return '';\n}\n\nfunction sync(forceAll) {\n  const c = cfg_(), P = PROP_();\n  if (!c.key || !c.api) return { ok: false, reason: 'missing_cfg' };\n  const last = forceAll ? 0 : Number(P.getProperty('LAST') || 0), now = Date.now();\n  const me = (Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail() || '').toLowerCase();\n\n  // التحقق من أن البريد المفتوح في المتصفح يطابق البريد المسجّل في حساب المستخدمة بالموقع\n  if (forceAll === 'force' && c.regEmail && me && c.regEmail !== me) {\n    // force override allowed\n  } else if (c.regEmail && me && c.regEmail !== me) {\n    return { ok: false, emailMismatch: true, expected: c.regEmail, actual: me };\n  }\n\n  const q = last ? ('after:' + Math.floor((last - 300000) / 1000) + ' (in:inbox OR in:sent)') : 'newer_than:7d (in:inbox OR in:sent)';\n  const items = listThreads_(q).map(th => {\n    const t = Gmail.Users.Threads.get('me', th.id, { format: 'full' });\n    const ms = t.messages || [], m = ms[ms.length - 1] || {}, f = ms[0] || m, from = hdr_(m, 'From');\n    return {\n      id: th.id,\n      date: Number(m.internalDate) || Date.now(),\n      from: from,\n      subject: hdr_(f, 'Subject'),\n      body: (bodyOf_(m.payload) || m.snippet || '').slice(0, 800),\n      fromMe: (m.labelIds || []).indexOf('SENT') >= 0 || (!!me && from.toLowerCase().indexOf(me) >= 0)\n    };\n  });\n  if (!forceAll && !items.length && now - Number(P.getProperty('PING') || 0) < 1800000) return { ok: true, count: 0, email: me };\n  const payload = JSON.stringify({ action: 'mailIn', token: c.key, em: me, items: items });\n  let r = post_(c.api, payload);\n  if ((!r || !r.ok) && r && r.auth !== false && !r.emailMismatch) {\n    const g = getFallback_(c.api, c.key, me, items);\n    if (g && (g.ok || g.emailMismatch)) r = g;\n  }\n  if ((!r || !r.ok) && !r.emailMismatch && c.site) {\n    const a = refresh_(c);\n    if (a) r = post_(a, payload);\n  }\n  if (r && r.ok) {\n    P.setProperty('LAST', String(now));\n    P.setProperty('PING', String(now));\n    r.synced = items.length;\n    r.email = me;\n  }\n  return r || { ok: false };\n}\n\n// المشغّل الزمني يمرّر كائن حدث للدالة، فنستخدم دالة وسيطة حتى لا تُعاد مزامنة كل الرسائل كل دقيقة\nfunction tick() {\n  const P = PROP_();\n  try {\n    const r = sync(false) || {};\n    P.setProperty('LASTRUN', new Date().toISOString() + ' | ' + (r.ok ? 'ok' : 'FAIL ' + JSON.stringify(r).slice(0, 150)));\n  } catch (e) {\n    P.setProperty('LASTRUN', new Date().toISOString() + ' | ERROR ' + String(e).slice(0, 150));\n  }\n}\n\nfunction status() {\n  const tr = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction() + ' (' + t.getEventType() + ')');\n  Logger.log('المشغّلات: ' + (tr.length ? tr.join(' | ') : 'لا يوجد مشغّل! شغّلي setup'));\n  Logger.log('آخر تشغيل تلقائي: ' + (PROP_().getProperty('LASTRUN') || 'لم يعمل بعد'));\n}\n\n";
+$('mToggle').onclick=async()=>{
+  tg('mBox');
+  const ok=MAILAT&&Date.now()-MAILAT<7200000;
+  const userEmail=(ME&&ME.email)||'';
+  $('mSt').textContent=ok?'✅ بريدك الخاص ('+userEmail+') مرتبط ويعمل. آخر مزامنة: '+new Date(MAILAT).toLocaleTimeString('ar-SA',{timeStyle:'short'}):'بريدك الخاص ('+userEmail+') غير مرتبط بعد.';
+  const KY=await getKey();
+  if(!KY){ $('mSt').textContent='تعذّر تجهيز الرابط، أعيدي تسجيل الدخول.'; return; }
+  const site=location.origin+location.pathname;
+  document.querySelectorAll('.regE').forEach(e=>e.textContent=userEmail);
+  $('mCode').textContent=
+"const SITE = '"+site+"';\n"+
+"const API_FALLBACK = '"+API+"';\n"+
+"const TOKEN = '"+KY+"';\n"+
+"const REG_EMAIL = '"+String(userEmail).toLowerCase()+"';   // بريد حسابك في الموقع: لا يعمل الكود إلا به\n\n"+
+"function cfg_() { return { key: TOKEN, api: PropertiesService.getUserProperties().getProperty('API') || API_FALLBACK, site: SITE, regEmail: REG_EMAIL }; }\n\n"+
+MCORE+"\n"+
+"function diagnose() {\n  const c = cfg_(), me = (Session.getEffectiveUser().getEmail() || '').toLowerCase();\n  Logger.log('1) الحساب الحالي: ' + me + ' | المسجّل في الموقع: ' + c.regEmail);\n  try { const g = UrlFetchApp.fetch(c.api, { muteHttpExceptions: true, followRedirects: true }); Logger.log('2) الخادم: ' + g.getResponseCode() + ' ' + g.getContentText().slice(0, 150)); } catch (e) { Logger.log('2) تعذّر الوصول للخادم: ' + e); }\n  try { Logger.log('3) عدد المحادثات في بريدك: ' + listThreads_('newer_than:7d (in:inbox OR in:sent)').length); } catch (e) { Logger.log('3) تعذّر قراءة Gmail: ' + e); }\n  Logger.log('4) نتيجة الربط: ' + JSON.stringify(post_(c.api, JSON.stringify({ action: 'mailIn', token: c.key, em: me, items: [] }))));\n}\n\n"+
+"function setup() {\n  const r = sync(true);\n  Logger.log(JSON.stringify(r));\n  if (r && r.emailMismatch) throw new Error('هذا الحساب (' + r.actual + ') ليس البريد المسجّل (' + r.expected + '). افتحي script.google.com بالحساب المسجّل.');\n  if (!r || !r.ok) throw new Error('تعذّر الربط: ' + JSON.stringify(r));\n  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('tick').timeBased().everyMinutes(1).create();\n  Logger.log('تم الربط ✓');\n}\n";
+};
+$('mCodeCopy').onclick=()=>navigator.clipboard.writeText($('mCode').textContent).then(()=>toast('تم نسخ الكود'));
+$('cToggle').onclick=async()=>{ tg('cBox'); $('cUrl').textContent=API+'?k='+await getKey(); };
+$('cCopy').onclick=e=>cp('cUrl',e.target);
+
+function logout(){
+  const t=TOKEN;
+  /* الخروج الفوري من الواجهة أولًا، دون انتظار الخادم */
+  KEY='';TOKEN='';ME=null;ALL=[];clearSearch();ARCPRE=null;ARCSCH=0;MSGBAK=null;ARCHN=null;SEL=new Set();REMS=[];RC=0;CH=0;ARC=0;RDONE=0;$('alerts').innerHTML='';document.title='صلة للتواصل';
+  try{localStorage.removeItem('tok');localStorage.removeItem('me');}catch(e){}
+  show('auth'); pwReset(); admUi();
+  /* اشتراك التنبيهات يبقى في المتصفح (لا نلغيه) فلا تُطلب إعادة التفعيل عند الدخول؛ نفصل الجهاز عن الحساب في الخادم فقط */
+  idbPut('tok',null); PUSHON=false;
+  if(!t) return;
+  (async()=>{
+    let ep=''; try{ const s=await curSub(); ep=s?s.endpoint:(localStorage.getItem('pushEp')||''); }catch(e){}
+    const body=JSON.stringify({action:'logout',token:t,endpoint:ep});
+    let sent=false;
+    try{ sent=navigator.sendBeacon(API,new Blob([body],{type:'text/plain;charset=utf-8'})); }catch(e){}
+    if(!sent){ try{ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:true}).catch(()=>{}); }catch(e){} }
+  })();
+}
+let RELOADING=false;
+$('reload').onclick=async()=>{   /* يعمل من أي صفحة (الرسائل أو التذكيرات) ويُظهر دوران الأيقونة ثم رسالة النتيجة */
+  if(RELOADING||!TOKEN) return; RELOADING=true; const b=$('reload'); b.classList.add('spin');
+  let a,c; try{ [a,c]=await Promise.all([load(VIEW!=='msg'),loadRem(false)]); }catch(e){ a=c=false; }
+  b.classList.remove('spin'); RELOADING=false;
+  if(TOKEN&&a!==false&&c!==false) toast('تم التحديث ✓');
+};
+/* ================= التحديث الفوري (Real-time) =================
+   الخادم Google Apps Script لا يدعم WebSocket، فالمستمِع المناسب لهذه التقنية هو «فحص علامة التغيّر»:
+   طلب خفيف كل ثانيتين يعيد علامات (رسائل · تذكيرات · أرشيف · إعلانات · بيانات الحساب)، وعند تغيّر أي علامة فقط
+   يُعاد تحميل ذلك القسم بصمت. العلامات يرفعها الخادم عند أي كتابة من أي جهاز أو واتساب أو بريد أو تعديل يدوي في الشيت. */
+const pollGap = () => PFAIL ? Math.min(30000, 2000*Math.pow(2,Math.min(PFAIL,4))) : 2000;   /* ثانيتان، وعند تعثّر الاتصال يتباطأ تدريجيًا ثم يعود فور نجاحه */
+function schedulePoll(ms){ clearTimeout(PTIMER); PTIMER=setTimeout(poll, ms==null?pollGap():ms); }
+/* مؤشر هادئ في سطر الإصدار الموجود أصلًا: يؤكد أن التحديث الفوري يعمل (وقت آخر فحص ناجح) أو أنه انقطع */
+function liveMark(on){
+  const t=$('ver'); if(!t) return;
+  t.textContent=(VERTXT?VERTXT+' · ':'')+(on?'التحديث الفوري يعمل ✓ '+new Date().toLocaleTimeString('ar-SA',{timeStyle:'medium'}):'انقطع الاتصال، تتم إعادة المحاولة…');
+}
+function syncMe(m){   /* تغيير الجوال/البريد من جهاز آخر ينعكس هنا */
+  if(!ME||!m) return;
+  if(String(ME.name||'')===m.name && String(ME.phone||'')===m.phone && String(ME.email||'')===m.email) return;
+  ME.name=m.name; ME.phone=m.phone; ME.email=m.email; saveMe();
+  $('hi').textContent='أهلًا '+ME.name;
+  if($('adlg').open){ $('aPh').textContent=disp(ME.phone); $('aEm').textContent=ME.email; }
+}
+async function poll(){
+  clearTimeout(PTIMER);
+  if(!TOKEN||document.hidden||$('inbox').style.display!=='block'){ schedulePoll(); return; }
+  if(POLLING && Date.now()-PSTART<40000){ schedulePoll(1000); return; }   /* فحص سابق لا يزال جاريًا */
+  POLLING=true; PSTART=Date.now();
+  try{
+    const r=await post({action:'poll',token:TOKEN},15000);
+    if(!TOKEN){}
+    else if(r.auth===false){ logout(); }
+    else if(r.ok){
+      PFAIL=0; liveMark(true);
+      if(r.adm!==undefined&&!!r.adm!==!!(ME&&ME.admin)&&ME){ ME.admin=!!r.adm; saveMe(); admUi(); }
+      if(r.me) syncMe(r.me);
+      if(r.an!==undefined) annCheck(r.an);
+      if(r.mail){MAILAT=r.mail;mailBtn();}
+      if(r.ch!==CH && !LDN){ if((FILTER===ARCH?await loadCounts():await load(true))===false) PFAIL++; }
+      if(r.rc!==undefined&&r.rc!==RC&&!RLDN){ if((await loadRem(true))===false) PFAIL++; }
+      if(FILTER===ARCH&&r.ar!==undefined&&r.ar!==ARC){ if((await load(true,true))===false) PFAIL++; }
+    } else PFAIL++;
+  }catch(e){ PFAIL++; }
+  if(PFAIL>=2) liveMark(false);
+  POLLING=false; schedulePoll();
+}
+/* فحص فوري عند عودة الصفحة للظهور أو التركيز أو عودة الاتصال (مثلًا بعد قفل الجوال) */
+const kickPoll=()=>{ if(TOKEN&&$('inbox').style.display==='block') poll(); };
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) kickPoll(); });
+window.addEventListener('focus',kickPoll); window.addEventListener('online',kickPoll); window.addEventListener('pageshow',kickPoll);
+schedulePoll();
+ $('outBtn').onclick=logout;
+
+/* ================= الإعلانات ================= */
+/* المسؤولة (من كُتب أمام حسابها «مسؤول» في ورقة المستخدمون) ترى زر الإعلان؛ والخادم يتحقق من الصلاحية في كل طلب */
+const admUi=()=>{ $('annBtn').style.display=(TOKEN&&ME&&ME.admin)?'':'none'; };
+const annKey=()=>'annSeen_'+(ME?ME.id:'');
+const annGet=()=>{ try{ const v=localStorage.getItem(annKey()); return v===null?null:Number(v); }catch(e){ return 0; } };
+const annSet=t=>{ try{ localStorage.setItem(annKey(),String(t)); }catch(e){} };
+let ANNQ=[], ANNBUSY=false;
+async function annCheck(an){
+  if(!TOKEN||!ME||ANNBUSY||ANNQ.length||document.querySelector('dialog[open]')) return;
+  let seen=annGet();
+  if(seen===null) seen=Math.min(an,Date.now()-3*DAYMS);   /* جهاز جديد: تُعرض إعلانات آخر 3 أيام فقط */
+  if(an<=seen) { if(annGet()===null) annSet(an); return; }
+  ANNBUSY=true;
+  try{
+    const r=await post({action:'annList',token:TOKEN,since:seen});
+    if(r.auth===false){ logout(); }
+    else if(r.ok){ if(r.items.length){ ANNQ=r.items; annNext(); } else annSet(an); }
+  }catch(e){}
+  ANNBUSY=false;
+}
+function annNext(){
+  const a=ANNQ[0]; if(!a) return;
+  $('anT').textContent=a.title||'إعلان';
+  $('anN').textContent=ANNQ.length>1?'متبقٍ '+ANNQ.length+' إعلانات':fmtAnn(a.ts);
+  $('anBody').textContent=a.text;
+  const L=$('anLink'); if(a.link&&/^https:\/\//i.test(a.link)){ L.href=a.link; L.style.display=''; } else L.style.display='none';
+  if(!$('andlg').open) $('andlg').showModal();
+}
+function annDone(){ const a=ANNQ.shift(); if(a) annSet(a.ts); if(ANNQ.length) annNext(); else if($('andlg').open) $('andlg').close(); }
+const fmtAnn=t=>new Date(t).toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'});
+$('anOk').onclick=annDone;
+$('andlg').addEventListener('cancel',e=>{ e.preventDefault(); annDone(); });
+
+function annList(items){
+  const L=$('cList'); L.innerHTML='';
+  if(!items.length){ L.innerHTML='<p style="padding:8px 0">لا توجد إعلانات سابقة.</p>'; return; }
+  items.forEach(a=>{
+    const row=document.createElement('div'); row.className='cit';
+    const d=document.createElement('div'), b=document.createElement('b'), sm=document.createElement('small');
+    b.textContent=a.title||a.text.slice(0,60); sm.textContent=fmtAnn(a.ts); d.append(b,sm);
+    const x=document.createElement('button'); x.type='button'; x.className='btn ghost sm'; x.textContent='حذف';
+    x.onclick=async()=>{
+      if(!await dlg('حذف الإعلان',{text:'لن يظهر بعد الآن لمن لم يصلها بعد.',ok:'حذف',danger:true})) return;
+      try{ const r=await post({action:'annDelete',token:TOKEN,id:a.id}); if(r.ok){ annList(r.items); toast('تم حذف الإعلان'); } else toast(r.error||'تعذّر الحذف.',1); }catch(e){ toast('تعذّر الاتصال.',1); }
+    };
+    row.append(d,x); L.appendChild(row);
+  });
+}
+$('annBtn').onclick=async()=>{
+  $('cErr').textContent=''; $('cList').innerHTML='<p style="padding:8px 0">جارٍ التحميل…</p>'; $('cdlg').showModal();
+  try{ const r=await post({action:'annAll',token:TOKEN}); if(r.auth===false){ $('cdlg').close(); logout(); return; } if(r.ok) annList(r.items); else $('cList').textContent=r.error||'تعذّر التحميل.'; }
+  catch(e){ $('cList').textContent='تعذّر الاتصال.'; }
+};
+$('cClose').onclick=()=>$('cdlg').close();
+$('cSend').onclick=async()=>{
+  const text=$('cB').value.trim(); $('cErr').textContent='';
+  if(!text){ $('cErr').textContent='اكتبي نص الإعلان أولًا.'; return; }
+  const b=$('cSend'); b.disabled=true;
+  try{
+    const r=await post({action:'annPost',token:TOKEN,title:$('cT').value,text:text,link:$('cL').value});
+    if(r.auth===false){ $('cdlg').close(); logout(); return; }
+    if(!r.ok){ $('cErr').textContent=r.error||'تعذّر النشر.'; }
+    else{ annSet(r.ts); ['cT','cB','cL'].forEach(i=>$(i).value=''); annList(r.items); toast('تم نشر الإعلان ✓ سيظهر للمستخدمات خلال ثوانٍ.'); }
+  }catch(e){ $('cErr').textContent='تعذّر الاتصال، أعيدي المحاولة.'; }
+  b.disabled=false;
+};
+
+/* ================= التذكيرات والمتابعات ================= */
+let REMS=[], RC=0, RDONE=0, RTAB='اليوم', RQ='', RSORT='asc', RFROM='', RTO='', VIEW='msg', FOCUS=null;
+const RTABS=['اليوم','المتأخرة','القادمة','المكتملة','الكل'];
+const RK={'اليوم':'today','المتأخرة':'late','القادمة':'up','المكتملة':'done'};
+const RKT={today:'اليوم',late:'المتأخرة',up:'القادمة',done:'المكتملة'};
+const GL='ar-SA-u-ca-gregory', DAYMS=86400000;
+const p2=n=>String(n).padStart(2,'0');
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();};
+const nextDay=(t,n=1)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.getTime();};
+const atDay=(n,h)=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(h,0,0,0);return d.getTime();};
+const dStr=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());};
+const tStr=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes());};
+/* اليوم = موعده اليوم (حتى لو فات وقته) · المتأخرة = موعدها قبل اليوم · القادمة = بعد اليوم */
+function rcls(r){ if(r.done) return 'done'; const t0=sod(Date.now()); return r.due<t0?'late':r.due<nextDay(t0)?'today':'up'; }
+function fmtDue(ts){
+  const d=new Date(ts), t0=sod(Date.now()), s=sod(ts);
+  const tm=d.toLocaleTimeString(GL,{hour:'numeric',minute:'2-digit'});
+  const day=s===t0?'اليوم':s===nextDay(t0)?'غدًا':s===nextDay(t0,-1)?'أمس':d.toLocaleDateString(GL,Object.assign({weekday:'long',day:'numeric',month:'long'},d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{}));
+  return day+' · '+tm;
+}
+function lateTxt(r){ const n=Math.max(1,Math.round((sod(Date.now())-sod(r.due))/DAYMS)); return 'متأخر منذ '+(n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يومًا'); }
+
+/* ---------- التنقل بين الرسائل والتذكيرات ---------- */
+function setView(v){
+  VIEW=v; $('vMsg').style.display=v==='msg'?'block':'none'; $('vRem').style.display=v==='rem'?'block':'none'; $('vTag').style.display=v==='tag'?'block':'none';
+  $('navMsg').classList.toggle('act',v==='msg'&&!TAGF); $('navTag').classList.toggle('act',v==='tag'||(v==='msg'&&!!TAGF)); $('navRem').classList.toggle('act',v==='rem');
+  if(v==='tag') renderTag();
+  if(v==='rem'){ notifBtn(); renderRem(); }
+  window.scrollTo(0,0);
+}
+$('navMsg').onclick=()=>{ if(TAGF){TAGF='';setView('msg');load();} else setView('msg'); };
+$('navTag').onclick=()=>{ TAGF=''; setView('tag'); load(true); };
+$('tgManage').onclick=()=>tagManage();
+$('navRem').onclick=()=>{ setView('rem'); loadRem(true); };
+function gotoRem(r){ RTAB=RKT[rcls(r)]; RQ=''; $('rQ').value=''; setView('rem'); }
+
+/* ---------- التحميل ---------- */
+async function loadRem(silent){
+  const tk=TOKEN; if(!tk) return;
+  const seq=++RSEQ, w0=WSEQ; RLDN++;
+  try{
+    const r=await post({action:'remList',token:tk},30000);
+    if(!TOKEN) return;
+    if(r.auth===false){ logout(); return; }
+    if(seq!==RSEQ) return;
+    if(silent && (WRITES>0 || WSEQ!==w0)) return;   /* انظر load: لا نكتب ردًّا قد يسبق كتابة جارية */
+    if(!r.ok){ if(!silent) toast(r.error||'تعذّر تحميل التذكيرات.',1); return false; }
+    REMS=r.rows||[]; RDONE=r.doneTotal||0; RC=r.rc||0; afterRem(); checkDue(); return true;
+  }catch(e){ if(!silent) toast('تعذّر تحميل التذكيرات.',1); return false; }
+  finally{ RLDN--; }
+}
+function badge(){
+  const t1=nextDay(Date.now()), n=REMS.filter(r=>!r.done&&r.due<t1).length, dueNow=REMS.filter(r=>!r.done&&r.due<=Date.now()).length, b=$('nb');
+  b.textContent=n; b.style.display=n?'inline-grid':'none';
+  document.title=(dueNow?'('+dueNow+') ':'')+'صلة للتواصل';
+}
+function afterRem(){
+  badge(); renderRem();
+  if(ME&&ALL.length&&(VIEW==='msg'||VIEW==='tag')) render();
+  document.querySelectorAll('.al[data-rid]').forEach(e=>{ const r=REMS.find(x=>x.id===e.dataset.rid); if(!r||r.done||r.due>Date.now()) e.remove(); });
+}
+
+/* ---------- عرض القسم ---------- */
+function renderRem(){
+  if(VIEW!=='rem') return;
+  const c={today:0,late:0,up:0,done:RDONE}; REMS.forEach(r=>{ const k=rcls(r); if(k!=='done') c[k]++; });
+  const tot=c.today+c.late+c.up+c.done, T=$('rTabs'); T.innerHTML='';
+  RTABS.forEach(t=>{ const b=document.createElement('button'); b.className='chip'+(t===RTAB?' on':''); b.textContent=t+' ('+(t==='الكل'?tot:c[RK[t]])+')'; b.onclick=()=>{RTAB=t;renderRem();}; T.appendChild(b); });
+  let rows=REMS.filter(r=>RTAB==='الكل'||rcls(r)===RK[RTAB]);
+  const q=RQ.trim().toLowerCase(), qd=q.replace(/\D/g,'').replace(/^0+/,'');
+  if(q) rows=rows.filter(r=>[r.title,r.note,r.name,r.email].join(' ').toLowerCase().includes(q)||(qd.length>2&&String(r.phone).replace(/\D/g,'').includes(qd)));
+  if(RFROM){ const a=new Date(RFROM+'T00:00').getTime(); rows=rows.filter(r=>r.due>=a); }
+  if(RTO){ const b=nextDay(new Date(RTO+'T00:00').getTime()); rows=rows.filter(r=>r.due<b); }
+  rows.sort(RSORT==='asc'?(a,b)=>a.due-b.due:RSORT==='desc'?(a,b)=>b.due-a.due:(a,b)=>b.created-a.created);
+  const L=$('rList'); L.innerHTML='';
+  if(RTAB==='المكتملة'){ const n=document.createElement('div'); n.style.cssText='font-size:13px;color:var(--mut);margin:0 2px 10px'; n.textContent='تُحذف التذكيرات المكتملة تلقائيًا بعد '+REM_KEEP+' يومًا من إكمالها.'; L.appendChild(n); }
+  if(!rows.length){
+    L.innerHTML='<div class="empty">'+ic('bl')+'<p></p></div>';
+    L.querySelector('p').textContent=REMS.length?'لا توجد تذكيرات مطابقة.':'لا توجد تذكيرات بعد. اضغطي «ذكّرني» داخل أي محادثة أو «تذكير جديد».';
+    return;
+  }
+  rows.forEach(r=>L.appendChild(remCard(r)));
+  if((RTAB==='المكتملة'||RTAB==='الكل')&&RDONE>REMS.filter(r=>r.done).length){ const p=document.createElement('p'); p.className='empty'; p.style.padding='10px'; p.textContent='تُعرض آخر 100 تذكير مكتمل فقط.'; L.appendChild(p); }
+}
+function remCard(r){
+  const k=rcls(r), d=document.createElement('div'); d.className='card item rem '+k;
+  d.innerHTML='<div class="av"></div><div><div class="hd"><b></b><span class="date"></span></div><div class="meta"></div><div class="body" style="display:none"></div><div class="badges"></div><div class="acts"></div></div>';
+  d.querySelector('b').textContent=r.title; d.querySelector('.date').textContent=fmtDue(r.due);
+  const av=d.querySelector('.av'); if(r.name) av.textContent=r.name.trim().charAt(0); else av.innerHTML=ic('bl');
+  const meta=d.querySelector('.meta');
+  if(r.name){ const s=document.createElement('span'); s.textContent=r.name; meta.appendChild(s); }
+  if(r.phone){ const a=document.createElement('a'); a.href='tel:'+r.phone; a.textContent=disp(r.phone); a.style.direction='ltr'; meta.appendChild(a); }
+  if(r.email){ const a=document.createElement('a'); a.href='mailto:'+r.email; a.textContent=r.email; meta.appendChild(a); }
+  if(r.note){ const b=d.querySelector('.body'); b.style.display='block'; b.textContent=r.note; }
+  const bg=d.querySelector('.badges'), add=(c,t,ico)=>{ const s=document.createElement('span'); s.className='bd '+c; if(ico) s.innerHTML=ic(ico); s.appendChild(document.createTextNode(t)); bg.appendChild(s); };
+  if(k==='late') add('bad',lateTxt(r),'al');
+  else if(k==='today') add('warn',r.due<Date.now()?'فات موعده اليوم':'مستحق اليوم','al');
+  else if(k==='up') add('s','قادم');
+  else { add('ok','اكتمل '+fmtDue(r.doneAt||r.due),'ck'); add('s','تُحذف '+archLeftTxt((r.doneAt||r.due)+REM_KEEP*DAYMS)); }
+  if(r.source) add('s',r.source,srcIc(r.source));
+  const acts=d.querySelector('.acts'), mk=(cl,ico,t,fn)=>{ const b=document.createElement('button'); b.className='btn sm '+cl; b.innerHTML=ic(ico)+t; b.onclick=fn; acts.appendChild(b); };
+  if(r.msgId){ const a=document.createElement('a'); a.className='btn sm'; a.href='#msg='+encodeURIComponent(r.msgId); a.innerHTML=ic('in')+'فتح المحادثة'; a.onclick=e=>{ e.preventDefault(); openConv(r); }; acts.appendChild(a); }
+  if(!r.done){
+    mk('ghost','ck','تم',()=>remUpd(r,{done:true},'أُكمل التذكير ✓'));
+    mk('ghost','al','تأجيل',()=>snoozeCustom(r));
+  } else mk('ghost','ref','إعادة فتح',()=>remUpd(r,{done:false},'أُعيد فتح التذكير'));
+  mk('ghost','nt','تعديل',()=>editRem(r));
+  mk('danger','tr','حذف',()=>delRem(r));
+  return d;
+}
+$('rQ').oninput=e=>{ RQ=e.target.value; renderRem(); };
+$('rSort').onchange=e=>{ RSORT=e.target.value; renderRem(); };
+$('rFrom').onchange=e=>{ RFROM=e.target.value; renderRem(); };
+$('rTo').onchange=e=>{ RTO=e.target.value; renderRem(); };
+$('rClr').onclick=()=>{ RQ=RFROM=RTO=''; RSORT='asc'; $('rQ').value=$('rFrom').value=$('rTo').value=''; $('rSort').value='asc'; renderRem(); };
+
+/* ---------- نافذة إنشاء / تعديل / تأجيل ---------- */
+function remForm({mode,rem,msg}){
+  return new Promise(res=>{
+    const d=$('rdlg'), snz=mode==='snooze', edit=mode==='edit', manual=!snz&&!msg&&!(rem&&rem.msgId);
+    $('rdT').textContent=snz?'تأجيل التذكير':edit?'تعديل التذكير':'ذكّرني';
+    const who=msg?msg.name:(rem&&rem.msgId?rem.name:'');
+    $('rdWho').textContent=snz?(rem.title||''):who?'مرتبط بمحادثة: '+who:'';
+    $('rdTitleBox').style.display=snz?'none':'block'; $('rdNoteBox').style.display=snz?'none':'block'; $('rdContact').style.display=manual?'block':'none';
+    $('rdt').value=edit?rem.title:msg?'الرد على '+msg.name:'';
+    $('rdn').value=edit?(rem.note||''):'';
+    $('rdName').value=edit&&manual?(rem.name||''):''; $('rdPhone').value=edit&&manual&&rem.phone?disp(rem.phone):'';
+    const setT=t=>{ $('rdd').value=dStr(t); $('rdh').value=tStr(t); };
+    setT(edit?rem.due:snz?Date.now()+36e5:atDay(1,10));
+    const Q=$('rdQuick'); Q.innerHTML='';
+    [['بعد ساعة',()=>Date.now()+36e5],['بعد ٣ ساعات',()=>Date.now()+108e5],['اليوم ٥ م',()=>atDay(0,17)],['بعد أسبوع',()=>atDay(7,10)]].forEach(([t,f])=>{
+      if(f()<=Date.now()+6e4) return;
+      const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t; b.onclick=()=>setT(f()); Q.appendChild(b);
+    });
+    const cu=document.createElement('button'); cu.type='button'; cu.className='chip'; cu.textContent='تحديد وقت آخر'; cu.onclick=()=>{ $('rdh').focus(); try{ $('rdh').showPicker&&$('rdh').showPicker(); }catch(e){} };
+    Q.appendChild(cu);
+    $('rdErr').textContent=''; const ok=$('rdOk'); ok.textContent=snz?'تأجيل':edit?'حفظ التعديل':'حفظ التذكير';
+    let done=false; const fin=v=>{ if(done) return; done=true; d.close(); res(v); };
+    ok.onclick=()=>{
+      const title=$('rdt').value.trim(), ds=$('rdd').value, hs=$('rdh').value, due=new Date(ds+'T'+hs).getTime();
+      if(!snz&&!title){ $('rdErr').textContent='اكتبي عنوان التذكير.'; return; }
+      if(!ds||!hs||isNaN(due)){ $('rdErr').textContent='اختاري التاريخ والوقت.'; return; }
+      if(!edit&&due<=Date.now()){ $('rdErr').textContent='اختاري موعدًا قادمًا.'; return; }
+      fin({title,due,note:$('rdn').value.trim(),name:$('rdName').value.trim(),phone:$('rdPhone').value.trim()});
+    };
+    $('rdNo').onclick=()=>fin(null); d.oncancel=e=>{ e.preventDefault(); fin(null); };
+    d.showModal(); (snz?$('rdh'):$('rdt')).focus();
+  });
+}
+
+/* ---------- إنشاء وتعديل وحذف ---------- */
+async function addRem(p){
+  try{
+    const r=await post(Object.assign({action:'remAdd',token:TOKEN},p));
+    if(r.auth===false){ logout(); return; }
+    if(!r.ok){ toast(/غير معروف/.test(r.error||'')?'يلزم نشر إصدار جديد من Apps Script أولًا.':(r.error||'تعذّر حفظ التذكير.'),1); return; }
+    REMS.push(r.rem); adoptRC(r); afterRem(); toast('تم حفظ التذكير · '+fmtDue(r.rem.due));
+  }catch(e){ toast('تعذّر الاتصال.',1); }
+}
+async function remindFor(x){ const f=await remForm({mode:'new',msg:x}); if(f) addRem({title:f.title,due:f.due,note:f.note,msgId:x.id}); }
+$('rNew').onclick=async()=>{ const f=await remForm({mode:'new'}); if(f) addRem({title:f.title,due:f.due,note:f.note,name:f.name,phone:f.phone}); };
+async function remUpd(r,patch,msg){
+  r=curR(r);
+  if(patch.done!==undefined&&patch.done!==r.done) RDONE=Math.max(0,RDONE+(patch.done?1:-1));
+  Object.assign(r,patch); if(patch.done!==undefined) r.doneAt=patch.done?Date.now():0;
+  afterRem();
+  try{
+    const res=await post(Object.assign({action:'remUpdate',token:TOKEN,id:r.id},patch));
+    if(res.auth===false){ logout(); return; }
+    if(!res.ok){ toast(res.error||'تعذّر الحفظ.',1); loadRem(true); return; }
+    adoptRC(res); if(msg) toast(msg);
+  }catch(e){ toast('تعذّر الاتصال.',1); loadRem(true); }
+}
+async function editRem(r){
+  const f=await remForm({mode:'edit',rem:r}); if(!f) return;
+  const p={title:f.title,due:f.due,note:f.note}; if(!r.msgId){ p.name=f.name; p.phone=f.phone; }
+  remUpd(r,p,'تم حفظ التعديل');
+}
+async function snoozeCustom(r){ const f=await remForm({mode:'snooze',rem:r}); if(f) snooze(r,f.due); }
+function snooze(r,ts){ remUpd(r,{due:ts},'تم التأجيل إلى '+fmtDue(ts)); }
+async function delRem(r){
+  if(!await dlg('حذف التذكير',{text:'سيتم حذف هذا التذكير نهائيًا.',ok:'حذف',danger:true})) return;
+  r=curR(r); REMS=REMS.filter(y=>y.id!==r.id); if(r.done) RDONE=Math.max(0,RDONE-1); afterRem();
+  const res=await postSafe({action:'remDelete',token:TOKEN,id:r.id});
+  if(res.auth===false){ logout(); return; }
+  if(res.ok){ adoptRC(res); toast('تم حذف التذكير'); } else { toast(res.error||'تعذّر الحذف.',1); loadRem(true); }
+}
+
+/* ---------- فتح المحادثة المرتبطة ---------- */
+function openConv(r){ return openConvById(r.msgId); }
+async function openConvById(id){
+  if(!id) return;
+  setView('msg');
+  let x=ALL.find(y=>y.id===id);
+  if(!x){
+    try{
+      const r=await post({action:'msgOne',token:TOKEN,id});
+      if(r.auth===false){ logout(); return; }
+      if(!r.ok){ toast(r.error==='الرسالة غير موجودة.'?'هذه المحادثة لم تعد موجودة (حُذفت أو أُرشفت).':(r.error||'تعذّر فتح المحادثة.'),1); return; }
+      x=r.row;
+    }catch(e){ toast('تعذّر الاتصال.',1); return; }
+  }
+  const sw=FILTER===STAR||FILTER===ARCH; FILTER=x.status; SEL.clear();
+  if(sw||!ALL.length){ LIMIT=50; await load(); }
+  if(!ALL.some(y=>y.id===id)) ALL.push(x);
+  FOCUS=id; render();
+}
+
+/* ---------- التنبيه المنبثق عند حلول الموعد ---------- */
+const SHOWN=(()=>{ try{ return JSON.parse(localStorage.getItem('rshown')||'{}'); }catch(e){ return {}; } })();
+const saveShown=()=>{ try{ localStorage.setItem('rshown',JSON.stringify(SHOWN)); }catch(e){} };
+const rkey=r=>r.id+'|'+r.due, NOTIF=new Set();
+const SNZ=[['١٠ دقائق',()=>Date.now()+6e5],['ساعة',()=>Date.now()+36e5],['٣ ساعات',()=>Date.now()+108e5],['غدًا ٩ ص',()=>atDay(1,9)]];
+function beep(){
+  try{
+    const c=new (window.AudioContext||window.webkitAudioContext)(), o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.value=880; g.gain.setValueAtTime(.0001,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.18,c.currentTime+.02); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.5);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+.5); setTimeout(()=>c.close(),800);
+  }catch(e){}
+}
+function showAlert(r){
+  const a=document.createElement('div'); a.className='al'; a.dataset.rid=r.id;
+  a.innerHTML='<div class="alh">'+ic('al')+'<b>تذكير</b><span class="alt"></span><button class="alx" type="button" aria-label="إغلاق">×</button></div><div class="alb"><div class="aT"></div><div class="aW"></div></div><div class="alq" style="display:none"></div><div class="acts"></div>';
+  a.querySelector('.alt').textContent=fmtDue(r.due); a.querySelector('.aT').textContent=r.title;
+  a.querySelector('.aW').textContent=(r.name||'')+(r.name&&r.source?' · ':'')+(r.source||'');
+  const go=()=>{ a.remove(); if(r.msgId) openConv(r); else gotoRem(r); };
+  a.querySelector('.alb').onclick=go; a.querySelector('.alx').onclick=()=>a.remove();
+  const q=a.querySelector('.alq'), acts=a.querySelector('.acts'), mk=(cl,ico,t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn sm '+cl; b.innerHTML=ic(ico)+t; b.onclick=fn; acts.appendChild(b); };
+  SNZ.forEach(([t,f])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t; b.onclick=()=>{ a.remove(); snooze(r,f()); }; q.appendChild(b); });
+  const o=document.createElement('button'); o.type='button'; o.className='chip'; o.textContent='موعد آخر…'; o.onclick=()=>{ a.remove(); snoozeCustom(r); }; q.appendChild(o);
+  mk('',r.msgId?'in':'bl',r.msgId?'فتح المحادثة':'عرض',go);
+  mk('ghost','ck','تم',()=>{ a.remove(); remUpd(r,{done:true},'أُكمل التذكير ✓'); });
+  mk('ghost','al','تأجيل',()=>{ q.style.display=q.style.display==='none'?'flex':'none'; });
+  $('alerts').appendChild(a);
+}
+function showSummary(list){
+  const a=document.createElement('div'); a.className='al';
+  a.innerHTML='<div class="alh">'+ic('bl')+'<b>تذكيرات مستحقة</b><button class="alx" type="button" aria-label="إغلاق">×</button></div><div class="alb"><div class="aT"></div></div><div class="acts"></div>';
+  a.querySelector('.aT').textContent='لديك '+list.length+' تذكيرات مستحقة';
+  const go=()=>{ a.remove(); RTAB=list.some(r=>rcls(r)==='late')?'المتأخرة':'اليوم'; RQ=''; $('rQ').value=''; setView('rem'); };
+  a.querySelector('.alb').onclick=go; a.querySelector('.alx').onclick=()=>a.remove();
+  const b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.innerHTML=ic('bl')+'عرض التذكيرات'; b.onclick=go; a.querySelector('.acts').appendChild(b);
+  $('alerts').appendChild(a);
+}
+function sysNotify(r){
+  try{
+    if(PUSHON||!('Notification' in window)||Notification.permission!=='granted') return;
+    const n=new Notification('تذكير: '+r.title,{body:(r.name?r.name+' · ':'')+fmtDue(r.due),tag:'rem-'+r.id,icon:'logo.png'});
+    n.onclick=()=>{ window.focus(); n.close(); if(r.msgId) openConv(r); else gotoRem(r); };
+  }catch(e){}
+}
+function checkDue(){
+  if(!TOKEN||!REMS.length||$('inbox').style.display!=='block') return;
+  badge();
+  const live=new Set(REMS.map(rkey)); let ch=false;
+  Object.keys(SHOWN).forEach(k=>{ if(!live.has(k)){ delete SHOWN[k]; ch=true; } });
+  const due=REMS.filter(r=>!r.done&&r.due<=Date.now()&&!SHOWN[rkey(r)]).sort((a,b)=>a.due-b.due);
+  if(!due.length){ if(ch) saveShown(); return; }
+  if(document.hidden){ due.forEach(r=>{ if(!NOTIF.has(rkey(r))){ NOTIF.add(rkey(r)); sysNotify(r); } }); return; }
+  if($('dlg').open||$('rdlg').open) return;
+  if(due.length>3) showSummary(due); else due.forEach(showAlert);
+  due.forEach(r=>{ SHOWN[rkey(r)]=1; }); saveShown(); beep();
+}
+setInterval(checkDue,5000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkDue(); });
+function notifBtn(){}
+
+/* ================= تنبيهات الجوال (Web Push) ================= */
+let SWREG=null, PUSHON=false;
+const b64ToU8=s=>{ const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
+function idbPut(k,v){
+  return new Promise(res=>{ try{
+    const r=indexedDB.open('twasel-sw',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onerror=()=>res();
+    r.onsuccess=()=>{ const tx=r.result.transaction('kv','readwrite'), st=tx.objectStore('kv'); if(v===null) st.delete(k); else st.put(v,k); tx.oncomplete=()=>res(); tx.onerror=()=>res(); };
+  }catch(e){ res(); } });
+}
+const getMode=()=>{ try{ return localStorage.getItem('pushMode')==='all'?'all':'rem'; }catch(e){ return 'rem'; } };
+const setMode=m=>{ try{ localStorage.setItem('pushMode',m==='all'?'all':'rem'); }catch(e){} };
+const swSync=async()=>{ await idbPut('api',TOKEN?API:null); await idbPut('tok',TOKEN||null); await idbPut('mode',getMode()); };
+const pushOk=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+const getReg=async()=>{
+  if(SWREG&&SWREG.active) return SWREG;
+  if(!('serviceWorker' in navigator)) return null;
+  try{ SWREG=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),8000))]); }catch(e){}
+  return SWREG;
+};
+async function curSub(){ try{ const r=await getReg(); return r?await r.pushManager.getSubscription():null; }catch(e){ return null; } }
+async function pushBtn(){
+  const sub=pushOk()?await curSub():null; PUSHON=!!sub&&Notification.permission==='granted';
+  const b=$('rPush'); b.innerHTML=ic('bl')+(PUSHON?(getMode()==='all'?'التنبيهات مفعّلة: جميع الرسائل ✓':'التنبيهات مفعّلة: التذكيرات فقط ✓'):'تفعيل التنبيهات'); b.classList.toggle('ghost',PUSHON);
+  $('rPushTest').style.display=PUSHON?'inline-flex':'none';
+}
+/* يضمن وجود اشتراك للجهاز ويسجّله في الخادم. ask: يطلب الإذن إن لم يُمنح · force: يعيد إنشاء الاشتراك */
+async function ensurePush({ask=false,force=false}={}){
+  if(!TOKEN||!pushOk()) return false;
+  let perm=Notification.permission;
+  if(perm==='default'){ if(!ask) return false; perm=await Notification.requestPermission(); }
+  if(perm!=='granted') return false;
+  const reg=await getReg(); if(!reg) return false;
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&force){ try{ await sub.unsubscribe(); }catch(e){} sub=null; }
+  if(!sub){
+    const v=await fetch(API+'?action=vapid').then(r=>r.json()); if(!v.ok) throw new Error('vapid');
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(v.pub)});
+  }
+  await swSync();
+  let pm=''; try{ pm=localStorage.getItem('pushMode')||''; }catch(e){}
+  const r=await postSafe({action:'pushSub',token:TOKEN,sub:sub.toJSON(),mode:pm||undefined}); if(!r.ok) throw new Error('sub');
+  if(r.mode){ setMode(r.mode); await idbPut('mode',getMode()); }
+  try{ localStorage.setItem('pushEp',sub.endpoint); }catch(e){}
+  return true;
+}
+async function enablePush(){
+  if(!pushOk()){
+    await dlg('تفعيل التنبيهات',{text:'على الجوال تعمل هذه الميزة عند فتح الموقع من أيقونته على الشاشة الرئيسية (وليس من Safari). في الآيفون: احذفي الاختصار القديم، ثم افتحي الموقع في Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتحيه من الأيقونة واضغطي هذا الزر. (يتطلب iOS 16.4 أو أحدث).',ok:'حسنًا'});
+    return;
+  }
+  if(Notification.permission==='denied'){ toast('الإشعارات محظورة لهذا الموقع. فعّليها من إعدادات المتصفح أو الجوال ثم أعيدي المحاولة.',1); return; }
+  const mode=await askPushMode('all',false); if(!mode) return;
+  setMode(mode);
+  try{
+    const ok=await ensurePush({ask:true,force:true});
+    if(!ok){ toast('لم يُسمح بالإشعارات. فعّليها من إعدادات المتصفح أو الجوال.',1); return; }
+    toast(mode==='all'?'تم تفعيل تنبيهات جميع الرسائل ✓':'تم تفعيل تنبيهات التذكيرات فقط ✓'); pushBtn();
+  }catch(e){ toast('تعذّر التفعيل. تأكدي من نشر آخر إصدار من Apps Script ثم أعيدي المحاولة.',1); }
+}
+/* نافذة اختيار نوع التنبيهات. تُعيد 'all' أو 'rem' أو 'off' (عند الإيقاف) أو null عند الإلغاء */
+function askPushMode(cur,manage){
+  return new Promise(res=>{
+    const d=$('pdlg'); let done=false;
+    d.querySelectorAll('input[name=pmode]').forEach(r=>{ r.checked=(r.value===cur); });
+    $('pdM').textContent=manage?'يمكنك تغيير نوع التنبيهات على هذا الجهاز، أو إيقافها.':'اختاري نوع التنبيهات التي تصلك على هذا الجهاز.';
+    $('pdOk').textContent=manage?'حفظ':'تفعيل'; $('pdOff').style.display=manage?'inline-flex':'none';
+    const fin=v=>{ if(done) return; done=true; d.close(); res(v); };
+    $('pdOk').onclick=()=>{ const c=d.querySelector('input[name=pmode]:checked'); fin(c?c.value:cur); };
+    $('pdNo').onclick=()=>fin(null); $('pdOff').onclick=()=>fin('off'); d.oncancel=e=>{ e.preventDefault(); fin(null); };
+    d.showModal();
+  });
+}
+async function managePush(){
+  const m=await askPushMode(getMode(),true); if(!m) return;
+  if(m==='off'){ disablePush(); return; }
+  if(m===getMode()){ return; }
+  const sub=await curSub(); if(!sub){ toast('تعذّر تغيير النوع. أعيدي تفعيل التنبيهات.',1); return; }
+  const r=await postSafe({action:'pushMode',token:TOKEN,endpoint:sub.endpoint,mode:m});
+  if(r.auth===false){ logout(); return; }
+  if(!r.ok){ toast(r.error||'تعذّر تغيير نوع التنبيهات.',1); return; }
+  setMode(m); await idbPut('mode',m);
+  toast(m==='all'?'تم التحويل إلى تنبيهات جميع الرسائل ✓':'تم التحويل إلى تنبيهات التذكيرات فقط ✓'); pushBtn();
+}
+async function disablePush(){
+  if(!await dlg('إيقاف التنبيهات',{text:'لن تصلك أي تنبيهات على هذا الجهاز.',ok:'إيقاف',danger:true})) return;
+  const sub=await curSub(); let ep='';
+  if(sub){ ep=sub.endpoint; try{ await sub.unsubscribe(); }catch(e){} }
+  try{ localStorage.removeItem('pushEp'); localStorage.setItem('pushAsked','1'); }catch(e){}
+  if(ep) postSafe({action:'pushUnsub',token:TOKEN,endpoint:ep});
+  toast('تم إيقاف التنبيهات.'); pushBtn();
+}
+$('rPush').onclick=()=>PUSHON?managePush():enablePush();
+$('rPushTest').onclick=async()=>{
+  const r=await postSafe({action:'pushTest',token:TOKEN});
+  if(r.auth===false){ logout(); return; }
+  toast(r.ok?'أُرسل تنبيه تجريبي، سيصل خلال ثوانٍ.':(r.error||'تعذّر الإرسال.'),!r.ok);
+};
+/* عند كل دخول: إن كان الإذن ممنوحًا يُعاد ربط الجهاز بالحساب تلقائيًا (دون ضغط أي زر). وإن لم يُطلب الإذن بعد
+   (حاسوب أو جوال) يُطلب مرة واحدة عند أول نقرة، لأن المتصفحات تشترط تفاعل المستخدمة. */
+let PUSHARM=false;
+function armPushAsk(){
+  if(PUSHARM||!pushOk()||Notification.permission!=='default') return;
+  try{ if(localStorage.getItem('pushAsked')) return; }catch(e){}
+  PUSHARM=true;
+  const go=()=>{
+    document.removeEventListener('click',go,true); PUSHARM=false;
+    try{ localStorage.setItem('pushAsked','1'); }catch(e){}
+    if(TOKEN) ensurePush({ask:true}).then(ok=>{ if(ok){ toast(getMode()==='all'?'تم تفعيل تنبيهات جميع الرسائل ✓':'تم تفعيل تنبيهات التذكيرات فقط ✓'); pushBtn(); } }).catch(()=>{});
+  };
+  document.addEventListener('click',go,true);
+}
+async function pushResync(){
+  await swSync();
+  try{ if(pushOk()&&Notification.permission==='granted') await ensurePush(); }catch(e){}
+  pushBtn(); armPushAsk();
+}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(r=>{ SWREG=r; pushBtn(); }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{
+    const u=e.data&&e.data.type==='open'&&e.data.url; if(!u||!TOKEN) return;
+    const h=u.split('#')[1]||'';
+    if(h.indexOf('msg=')===0) openConvById(decodeURIComponent(h.slice(4))); else if(h==='inbox'){ setView('msg'); } else { setView('rem'); loadRem(true); }
+  });
+}
+
+/* ================= الأرشيف: تنبيه الحذف + تحميل الرسائل ================= */
+const REM_KEEP=30;
+async function downloadArchive(){
+  toast('جارٍ تجهيز الملف…'); let off=0,total=1,rows=[];
+  try{
+    while(off<total){
+      const r=await post({action:'archPage',token:TOKEN,offset:off,limit:200});
+      if(r.auth===false){ logout(); return; }
+      if(!r.ok){ toast(r.error==='طلب غير معروف.'?'يلزم نشر إصدار جديد من Apps Script أولًا.':(r.error||'تعذّر التحميل.'),1); return; }
+      rows=rows.concat(r.rows); total=r.total; off+=200; if(!r.rows.length) break;
+    }
+  }catch(e){ toast('تعذّر الاتصال.',1); return; }
+  if(!rows.length){ toast('لا توجد رسائل مؤرشفة لتحميلها.'); return; }
+  const esc=v=>{ let s=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+  const fd=t=>{ const d=new Date(t); return isNaN(d)?'':dStr(d)+' '+tStr(d); };
+  const lines=[['التاريخ','الاسم','الجوال','البريد','المصدر','الحالة','الرسالة','الملاحظة','تُحذف من الأرشيف بتاريخ'].map(esc).join(',')];
+  rows.forEach(x=>lines.push([esc(fd(x.date)),esc(x.name),'"=""'+String(x.phone||'').replace(/\D/g,'')+'"""',esc(x.email),esc(x.source),esc(x.status),esc(x.message),esc(x.note),esc(x.exp?dStr(x.exp):'')].join(',')));
+  const name='الرسائل-المؤرشفة-'+dStr(Date.now())+'.csv', blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  try{
+    const file=new File([blob],name,{type:'text/csv'});
+    if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); toast('تم تجهيز الملف ('+rows.length+' رسالة).'); return; }
+  }catch(e){ if(e&&e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  toast('تم تحميل الملف ('+rows.length+' رسالة).');
+}
+function archLeftTxt(at){ const n=Math.max(0,Math.ceil((at-Date.now())/DAYMS)); return n<=1?'خلال يوم':n===2?'خلال يومين':n<=10?'خلال '+n+' أيام':'خلال '+n+' يومًا'; }
+function archAlert(){   /* مرة واحدة يوميًا عند وجود رسائل ستُحذف قريبًا */
+  if(!ARCHW||!ARCHW.n||!TOKEN) return;
+  const k=dStr(Date.now()); try{ if(localStorage.getItem('archwarn')===k) return; localStorage.setItem('archwarn',k); }catch(e){}
+  const a=document.createElement('div'); a.className='al';
+  a.innerHTML='<div class="alh">'+ic('al')+'<b>تنبيه: الأرشيف</b><button class="alx" type="button" aria-label="إغلاق">×</button></div><div class="alb" style="cursor:default"><div class="aT">رسائل الأرشيف ستُحذف قريبًا</div><div class="aW"></div></div><div class="acts"></div>';
+  a.querySelector('.aW').textContent=ARCHW.n+' رسالة ستُحذف نهائيًا من الأرشيف '+archLeftTxt(ARCHW.at)+'. يمكنك تحميل نسخة منها قبل ذلك.';
+  a.querySelector('.alx').onclick=()=>a.remove();
+  const acts=a.querySelector('.acts'), mk=(cl,ico,t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn sm '+cl; b.innerHTML=ic(ico)+t; b.onclick=fn; acts.appendChild(b); };
+  mk('','dn','تحميل الرسائل',()=>{ a.remove(); downloadArchive(); });
+  mk('ghost','in','عرض الأرشيف',()=>{ a.remove(); setView('msg'); FILTER=ARCH; SEL.clear(); LIMIT=50; load(); });
+  mk('ghost','','لاحقًا',()=>a.remove());
+  $('alerts').appendChild(a);
+}
+
+/* ---------- البداية ---------- */
+if(U){ initPublic(); setInterval(pubRefresh,30000); document.addEventListener('visibilitychange',pubRefresh); }
+else{
+  try{TOKEN=localStorage.getItem('tok')||'';ME=JSON.parse(localStorage.getItem('me')||'null');}catch(e){}
+  if(TOKEN&&ME) openInbox(); else show('auth');
+}
+
+/* قائمة الجوال */
+(function(){ const B=document.body, close=()=>B.classList.remove('navopen');
+  document.getElementById('menuBtn').onclick=()=>B.classList.add('navopen');
+  document.getElementById('navOv').onclick=close;
+  document.getElementById('mOut').onclick=()=>document.getElementById('outBtn').click();
+  document.querySelectorAll('.top .ib').forEach(b=>b.addEventListener('click',close));
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  window.addEventListener('resize',()=>{ if(innerWidth>760) close(); });
+  /* عدّاد التذكيرات يظهر أيضًا على زر القائمة */
+  const nb=document.getElementById('nb'), nbd=document.getElementById('nbd');
+  if(nb&&nbd) new MutationObserver(()=>{ nbd.textContent=nb.textContent; nbd.style.display=(nb.textContent.trim()&&getComputedStyle(nb).display!=='none')?'block':'none'; }).observe(nb,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+})();
+</script>
+</body>
+</html>
