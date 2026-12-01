@@ -3,9 +3,9 @@
 // مهم: عند أي تحديث لا تنشئي «عملية نشر جديدة». استخدمي: نشر ← إدارة عمليات النشر ← ✏️ تعديل ← الإصدار: «إصدار جديد» ← نشر.
 // بهذه الطريقة يبقى رابط /exec نفسه، فلا يحتاج أي مستخدم لتغيير رابط Meta أو أي ربط آخر.
 const WA_VERIFY_TOKEN = 'furqan-wa-2026';   // أي كلمة تختارينها، وتكتبينها نفسها في Meta
-const VERSION = '2026-11-25-contactpacks';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
+const VERSION = '2026-12-01-multi-gmail';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
 const MSG = 'الرسائل', USR = 'المستخدمون';
-const COLS = 11;                              // عدد أعمدة جدول الرسائل
+const COLS = 12;                              // عدد أعمدة جدول الرسائل
 const DEL = 'محذوفة';                         // قديم: صفوف قديمة تُحذف تلقائيًا من الشيت ولا يُكتب هذا النص بعد الآن
 const STATUSES_ = ['جديدة', 'تم الرد', 'لم يُرد عليها'];
 const AUTO_REPLIED = false;                   // false = «تم الرد» تُضبط يدويًا فقط من الموقع (لا تتغير تلقائيًا عند الرد من الجوال أو البريد)
@@ -55,7 +55,9 @@ function sheet_(name, header) {
   return sh;
 }
 function msgs_() {
-  const sh = sheet_(MSG, ['المعرف', 'التاريخ', 'الاسم', 'الجوال', 'البريد', 'الرسالة', 'الحالة', 'ملاحظة', 'المصدر', 'المالكة', 'مؤرشفة']);
+  const sh = sheet_(MSG, ['المعرف', 'التاريخ', 'الاسم', 'الجوال', 'البريد', 'الرسالة', 'الحالة', 'ملاحظة', 'المصدر', 'المالكة', 'مؤرشفة', 'بريد الاستقبال']);
+  if (sh.getMaxColumns() < COLS) sh.insertColumnsAfter(sh.getMaxColumns(), COLS - sh.getMaxColumns());
+  if (!sh.getRange(1, 12).getValue()) sh.getRange(1, 12).setValue('بريد الاستقبال');
   const P = PropertiesService.getScriptProperties();
   if (!P.getProperty('HDR')) {   // فحص العناوين مرة واحدة فقط
     const h = sh.getRange(1, 1, 1, COLS).getValues()[0];
@@ -325,6 +327,21 @@ function userBySession_(t) {
   const id = t.slice(0, i), h = sh_(t.slice(i + 1)), now = Math.floor(Date.now() / 60000);
   return sessions_(id).some(x => x.slice(0, 16) === h && parseInt(x.slice(16), 36) > now) ? (userById_(id) || null) : null;
 }
+function mailAccounts_(uid) {
+  const p = PropertiesService.getScriptProperties(), raw = p.getProperty('GM_' + uid);
+  let list = []; try { list = raw ? JSON.parse(raw) : []; } catch (e) { list = []; }
+  const owner = userById_(uid), primary = String(owner && owner[3] || '').trim().toLowerCase();
+  if (primary && !list.includes(primary)) list.unshift(primary);
+  return [...new Set(list.filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
+}
+function mailAllowed_(uid, email) { email = String(email || '').trim().toLowerCase(); return !!email && mailAccounts_(uid).includes(email); }
+function saveMailAccount_(uid, email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return false;
+  const p = PropertiesService.getScriptProperties(), list = mailAccounts_(uid);
+  if (!list.includes(email)) list.push(email);
+  p.setProperty('GM_' + uid, JSON.stringify(list)); return true;
+}
 function userByKey_(k) { return k ? allUsers_().find(r => r[6] === k) : null; }
 function userById_(id) { return allUsers_().find(r => r[0] === id); }
 function userByPhone_(p) { const n = norm_(p); return n ? allUsers_().find(r => norm_(r[2]) === n) : null; }
@@ -332,7 +349,7 @@ function userByPhone_(p) { const n = norm_(p); return n ? allUsers_().find(r => 
 function rowOut_(r, cm) {
   const o = {
     id: r[0], date: r[1], name: dec_(r[2]), phone: dec_(r[3]), email: dec_(r[4]), message: dec_(r[5]),
-    status: r[6], note: dec_(r[7]), source: r[8] || 'النموذج', starred: r[10] === 'نعم'
+    status: r[6], note: dec_(r[7]), source: r[8] || 'النموذج', starred: r[10] === 'نعم', mailAccount: String(r[11] || '')
   };
   if (cm && o.source === 'واتساب') {   // الاسم الذي سمّتيه في جوالك (من الملف المستورد) يغلب اسم واتساب الذي كتبه المرسل بنفسه
     const nm = cname_(cm, o.phone);
@@ -434,11 +451,8 @@ function doGet(e) {
   if (p.action === 'mailIn' && p.k) {
     const me = userByKey_(p.k);
     if (!me) return out_({ ok: false, auth: false });
-    const regEmail = String(me[3] || '').trim().toLowerCase();
     const senderEmail = String(p.em || '').trim().toLowerCase();
-    if (senderEmail && regEmail && senderEmail !== regEmail) {
-      return out_({ ok: false, emailMismatch: true, expected: regEmail, actual: senderEmail });
-    }
+    if (!mailAllowed_(me[0], senderEmail)) return out_({ ok: false, emailMismatch: true, expected: mailAccounts_(me[0]), actual: senderEmail });
     let items = [];
     if (p.items) {
       try { items = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(p.items)).getDataAsString('UTF-8')); } catch (err) {}
@@ -446,12 +460,12 @@ function doGet(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      mailIn_(me, items);
+      mailIn_(me, items, senderEmail);
       if (items.length) touch_(me[0]);   // كان مسار GET لا يُعلم الموقع بوصول بريد جديد
       PropertiesService.getScriptProperties().setProperty('ML_' + me[0], String(Date.now()));
     } finally { lock.releaseLock(); }
     flushMsgPush_();
-    return out_({ ok: true, count: items.length, expected: regEmail });
+    return out_({ ok: true, count: items.length, expected: mailAccounts_(me[0]) });
   }
   return out_({ ok: true, v: VERSION, url: ScriptApp.getService().getUrl() });
 }
@@ -647,16 +661,22 @@ function doPost_(e) {
       return out_({ ok: true });
     }
 
+    if (d.action === 'mailAccounts') return out_({ ok: true, accounts: mailAccounts_(me[0]) });
+
+    if (d.action === 'addMailAccount') {
+      const email = String(d.email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return out_({ ok: false, error: 'أدخلي بريد Gmail صحيحًا.' });
+      if (!saveMailAccount_(me[0], email)) return out_({ ok: false, error: 'تعذّر حفظ البريد.' });
+      return out_({ ok: true, accounts: mailAccounts_(me[0]) });
+    }
+
     if (d.action === 'mailIn') {
-      const regEmail = String(me[3] || '').trim().toLowerCase();
       const senderEmail = String(d.em || '').trim().toLowerCase();
-      if (senderEmail && regEmail && senderEmail !== regEmail) {
-        return out_({ ok: false, emailMismatch: true, expected: regEmail, actual: senderEmail });
-      }
-      mailIn_(me, d.items);
+      if (!mailAllowed_(me[0], senderEmail)) return out_({ ok: false, emailMismatch: true, expected: mailAccounts_(me[0]), actual: senderEmail });
+      mailIn_(me, d.items, senderEmail);
       if (Array.isArray(d.items) && d.items.length) touch_(me[0]);
       PropertiesService.getScriptProperties().setProperty('ML_' + me[0], String(Date.now()));
-      return out_({ ok: true, expected: regEmail });
+      return out_({ ok: true, expected: mailAccounts_(me[0]) });
     }
 
     if (d.action === 'addManual') {
@@ -908,7 +928,8 @@ function doPost_(e) {
 }
 
 // بريد المستخدمة: يصل من سكربت تشغّله هي في حسابها (Gmail) فلا يُقرأ بريد أي حساب آخر
-function mailIn_(me, items) {
+function mailIn_(me, items, recipientEmail) {
+  recipientEmail = String(recipientEmail || '').trim().toLowerCase();
   items = Array.isArray(items) ? items.slice(0, 50) : [];
   if (!items.length) return;                                        // لا شيء لمعالجته: لا نقرأ الشيت أصلًا
   const sh = msgs_(), n = sh.getLastRow() - 1;
@@ -917,13 +938,16 @@ function mailIn_(me, items) {
   idCol.forEach((r, i) => { index[r[0]] = i; });
   items.forEach(it => {
     if (!it || !it.id) return;
-    const id = 'mail_' + me[0] + '_' + String(it.id).slice(0, 40);
+    const accountKey = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, recipientEmail || String(me[3] || ''))).slice(0, 8);
+    const primaryEmail = String(me[3] || '').trim().toLowerCase();
+    const id = 'mail_' + me[0] + '_' + (recipientEmail && recipientEmail !== primaryEmail ? accountKey + '_' : '') + String(it.id).slice(0, 40);
     if (isGone_(id)) return;
     const when = it.date ? new Date(Number(it.date)) : new Date();
     const text = (String(it.subject || '') + '\n' + String(it.body || '')).slice(0, 1000);
     if (id in index) {
       const i = index[id], row = sh.getRange(i + 2, 1, 1, COLS).getValues()[0];   // نقرأ الصف المطلوب فقط
       if (row[9] !== me[0] || row[6] === DEL) return;
+      if (recipientEmail) sh.getRange(i + 2, 12).setValue(recipientEmail);
       if (it.fromMe) { if (AUTO_REPLIED && row[6] !== 'تم الرد') sh.getRange(i + 2, 7).setValue('تم الرد'); }
       else if ((row[6] === 'تم الرد' || row[10] === 'نعم') && when > new Date(row[1])) {   // رسالة جديدة بعد ردّك أو بعد الأرشفة
         sh.getRange(i + 2, 7).setValue('جديدة');
@@ -938,7 +962,7 @@ function mailIn_(me, items) {
     const from = String(it.from || '').slice(0, 300);
     const name = from.replace(/<.*>/, '').replace(/"/g, '').trim() || from;
     const mail = (from.match(/<(.+?)>/) || [])[1] || from;
-    sh.appendRow([id, when, enc_(name), '', enc_(mail), enc_(text), 'جديدة', '', 'البريد', me[0], '']);
+    sh.appendRow([id, when, enc_(name), '', enc_(mail), enc_(text), 'جديدة', '', 'البريد', me[0], '', recipientEmail]);
     queueMsgPush_(me[0], id, 1);
   });
 }
