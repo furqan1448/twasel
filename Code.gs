@@ -288,7 +288,7 @@ function pub_(r) { return { id: r[0], name: r[1], phone: r[2], email: r[3], admi
 // ===== عدة بريد في حساب واحد =====
 // البريد الأساسي هو المسجّل في الحساب (العمود D). والبريد الإضافي (حتى XM_MAX) يُحفظ في خصائص السكربت (لا في الشيت).
 // كل بريد يضع سكربت Gmail الخاص به بنفس مفتاح الحساب، فتجتمع رسائلها كلها في صندوق واحد.
-const XM_MAX = 5;
+const XM_MAX = 20;
 function xmails_(uid) { try { const v = JSON.parse(PropertiesService.getScriptProperties().getProperty('XM_' + uid) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function setXmails_(uid, a) { const P = PropertiesService.getScriptProperties(); if (a.length) P.setProperty('XM_' + uid, JSON.stringify(a)); else P.deleteProperty('XM_' + uid); }
 function mcode_(em) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'mb:' + String(em).trim().toLowerCase()).slice(0, 3).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }   // 6 خانات ثابتة لكل بريد
