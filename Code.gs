@@ -3,7 +3,7 @@
 // مهم: عند أي تحديث لا تنشئي «عملية نشر جديدة». استخدمي: نشر ← إدارة عمليات النشر ← ✏️ تعديل ← الإصدار: «إصدار جديد» ← نشر.
 // بهذه الطريقة يبقى رابط /exec نفسه، فلا يحتاج أي مستخدم لتغيير رابط Meta أو أي ربط آخر.
 const WA_VERIFY_TOKEN = 'furqan-wa-2026';   // أي كلمة تختارينها، وتكتبينها نفسها في Meta
-const VERSION = '2026-11-25-contactpacks';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
+const VERSION = '2026-12-01-multimail';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
 const MSG = 'الرسائل', USR = 'المستخدمون';
 const COLS = 11;                              // عدد أعمدة جدول الرسائل
 const DEL = 'محذوفة';                         // قديم: صفوف قديمة تُحذف تلقائيًا من الشيت ولا يُكتب هذا النص بعد الآن
@@ -284,7 +284,25 @@ function hash_(pw, salt) {
 }
 // المسؤولة: من كُتب أمام حسابها في ورقة «المستخدمون» (العمود I «الدور») كلمة «مسؤول». لا تُعطى الصلاحية من الموقع أبدًا، بل من الشيت فقط.
 function isAdm_(r) { return !!r && /^(مس[ؤئ]ول[ةه]?|مدير[ةه]?|admin)$/i.test(String(r[8] || '').trim()); }
-function pub_(r) { return { id: r[0], name: r[1], phone: r[2], email: r[3], admin: isAdm_(r) }; }
+function pub_(r) { return { id: r[0], name: r[1], phone: r[2], email: r[3], admin: isAdm_(r), xm: xmMap_(r[0]) }; }
+// ===== عدة بريد في حساب واحد =====
+// البريد الأساسي هو المسجّل في الحساب (العمود D). والبريد الإضافي (حتى XM_MAX) يُحفظ في خصائص السكربت (لا في الشيت).
+// كل بريد يضع سكربت Gmail الخاص به بنفس مفتاح الحساب، فتجتمع رسائلها كلها في صندوق واحد.
+const XM_MAX = 5;
+function xmails_(uid) { try { const v = JSON.parse(PropertiesService.getScriptProperties().getProperty('XM_' + uid) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function setXmails_(uid, a) { const P = PropertiesService.getScriptProperties(); if (a.length) P.setProperty('XM_' + uid, JSON.stringify(a)); else P.deleteProperty('XM_' + uid); }
+function mcode_(em) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'mb:' + String(em).trim().toLowerCase()).slice(0, 3).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }   // 6 خانات ثابتة لكل بريد
+function xmMap_(uid) { const o = {}; xmails_(uid).forEach(e => { o[mcode_(e)] = e; }); return o; }   // رمز البريد -> البريد
+function mailGate_(me, em) {   // null = مسموح. يُقبل البريد الأساسي وأي بريد من القائمة الإضافية
+  const reg = String(me[3] || '').trim().toLowerCase(); em = String(em || '').trim().toLowerCase();
+  if (!em || !reg || em === reg || xmails_(me[0]).indexOf(em) >= 0) return null;
+  return { ok: false, emailMismatch: true, expected: reg, actual: em };
+}
+function mailStamps_(uid) { try { const v = JSON.parse(PropertiesService.getScriptProperties().getProperty('MLX_' + uid) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+function setMailStamp_(me, em) {   // آخر مزامنة لكل بريد على حدة
+  const P = PropertiesService.getScriptProperties(), m = mailStamps_(me[0]), k = String(em || me[3] || '').trim().toLowerCase();
+  if (k) { m[k] = Date.now(); P.setProperty('MLX_' + me[0], JSON.stringify(m)); }
+}
 // عند أي تعديل يدوي في الشيت تُمسح ذاكرة المستخدمين المؤقتة، فتظهر صلاحية «مسؤول» فور كتابتها دون انتظار
 function onEdit(e) {
   try { CacheService.getScriptCache().remove('USERS'); } catch (err) {}
@@ -334,6 +352,7 @@ function rowOut_(r, cm) {
     id: r[0], date: r[1], name: dec_(r[2]), phone: dec_(r[3]), email: dec_(r[4]), message: dec_(r[5]),
     status: r[6], note: dec_(r[7]), source: r[8] || 'النموذج', starred: r[10] === 'نعم'
   };
+  if (o.source === 'واتساب') { o.line = o.email; o.email = ''; }   // رقم الواتساب الذي وصلت إليه الرسالة (يُحفظ في عمود البريد لرسائل الواتساب)
   if (cm && o.source === 'واتساب') {   // الاسم الذي سمّتيه في جوالك (من الملف المستورد) يغلب اسم واتساب الذي كتبه المرسل بنفسه
     const nm = cname_(cm, o.phone);
     if (nm) { o.wname = o.name; o.name = nm; }
@@ -436,9 +455,8 @@ function doGet(e) {
     if (!me) return out_({ ok: false, auth: false });
     const regEmail = String(me[3] || '').trim().toLowerCase();
     const senderEmail = String(p.em || '').trim().toLowerCase();
-    if (senderEmail && regEmail && senderEmail !== regEmail) {
-      return out_({ ok: false, emailMismatch: true, expected: regEmail, actual: senderEmail });
-    }
+    const bad = mailGate_(me, senderEmail);
+    if (bad) return out_(bad);
     let items = [];
     if (p.items) {
       try { items = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(p.items)).getDataAsString('UTF-8')); } catch (err) {}
@@ -446,9 +464,10 @@ function doGet(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      mailIn_(me, items);
+      mailIn_(me, items, senderEmail);
       if (items.length) touch_(me[0]);   // كان مسار GET لا يُعلم الموقع بوصول بريد جديد
       PropertiesService.getScriptProperties().setProperty('ML_' + me[0], String(Date.now()));
+      setMailStamp_(me, senderEmail);
     } finally { lock.releaseLock(); }
     flushMsgPush_();
     return out_({ ok: true, count: items.length, expected: regEmail });
@@ -467,7 +486,7 @@ function doPost_(e) {
     d = { action: 'waNotify', token: p[1], title: p[2], text: p.slice(3).join('§§') };
   } else d = JSON.parse(raw);
   const lock = LockService.getScriptLock();
-  const needLock = d.action !== 'list' && d.action !== 'keys' && d.action !== 'poll' && d.action !== 'remList' && d.action !== 'msgOne' && d.action !== 'remDue' && d.action !== 'pushTest' && d.action !== 'archPage' && d.action !== 'annList' && d.action !== 'annAll' && d.action !== 'contactsInfo';   // القراءة لا تنتظر بعضها، فيسرع الموقع
+  const needLock = d.action !== 'list' && d.action !== 'keys' && d.action !== 'poll' && d.action !== 'remList' && d.action !== 'msgOne' && d.action !== 'remDue' && d.action !== 'pushTest' && d.action !== 'archPage' && d.action !== 'annList' && d.action !== 'annAll' && d.action !== 'contactsInfo' && d.action !== 'mailList';   // القراءة لا تنتظر بعضها، فيسرع الموقع
   if (needLock) lock.waitLock(20000);
   try {
     if (e.parameter && e.parameter.wh) { handleWhapi_(e.parameter.wh, d); return out_({ ok: true }); }   // Whapi.Cloud
@@ -650,13 +669,35 @@ function doPost_(e) {
     if (d.action === 'mailIn') {
       const regEmail = String(me[3] || '').trim().toLowerCase();
       const senderEmail = String(d.em || '').trim().toLowerCase();
-      if (senderEmail && regEmail && senderEmail !== regEmail) {
-        return out_({ ok: false, emailMismatch: true, expected: regEmail, actual: senderEmail });
-      }
-      mailIn_(me, d.items);
+      const bad = mailGate_(me, senderEmail);
+      if (bad) return out_(bad);
+      mailIn_(me, d.items, senderEmail);
       if (Array.isArray(d.items) && d.items.length) touch_(me[0]);
       PropertiesService.getScriptProperties().setProperty('ML_' + me[0], String(Date.now()));
+      setMailStamp_(me, senderEmail);
       return out_({ ok: true, expected: regEmail });
+    }
+
+    // ---- عدة بريد في حساب واحد: القائمة · إضافة · حذف ----
+    if (d.action === 'mailList') {
+      const reg = String(me[3] || '').trim().toLowerCase(), st = mailStamps_(me[0]);
+      if (!st[reg]) st[reg] = Number(PropertiesService.getScriptProperties().getProperty('ML_' + me[0]) || 0);   // قبل التحديث كانت العلامة واحدة للبريد الأساسي
+      return out_({ ok: true, reg: reg, extra: xmails_(me[0]), xm: xmMap_(me[0]), stamps: st, max: XM_MAX });
+    }
+    if (d.action === 'mailAdd') {
+      const em = String(d.email || '').trim().toLowerCase(), cur = xmails_(me[0]);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return out_({ ok: false, error: 'يرجى إدخال بريد إلكتروني صحيح.' });
+      if (em === String(me[3] || '').trim().toLowerCase()) return out_({ ok: false, error: 'هذا هو بريد حسابك الأساسي، وهو مرتبط أصلًا.' });
+      if (cur.indexOf(em) >= 0) return out_({ ok: false, error: 'هذا البريد مضاف مسبقًا.' });
+      if (cur.length >= XM_MAX) return out_({ ok: false, error: 'وصلتِ للحد الأقصى (' + XM_MAX + ' بريد إضافي).' });
+      cur.push(em); setXmails_(me[0], cur);
+      return out_({ ok: true, extra: cur, xm: xmMap_(me[0]) });
+    }
+    if (d.action === 'mailDel') {   // يزيل البريد من القائمة فقط، وتبقى رسائله السابقة في الصندوق
+      const em = String(d.email || '').trim().toLowerCase(), cur = xmails_(me[0]).filter(x => x !== em);
+      setXmails_(me[0], cur);
+      const st = mailStamps_(me[0]); if (st[em]) { delete st[em]; PropertiesService.getScriptProperties().setProperty('MLX_' + me[0], JSON.stringify(st)); }
+      return out_({ ok: true, extra: cur, xm: xmMap_(me[0]) });
     }
 
     if (d.action === 'addManual') {
@@ -779,7 +820,7 @@ function doPost_(e) {
       }
       const ord = new Map(mine.map((r, i) => [r, i]));
       mine.sort((a, b) => (new Date(b[1]).getTime() || 0) - (new Date(a[1]).getTime() || 0) || ord.get(b) - ord.get(a));   // الأحدث أولًا
-      return out_({ ok: true, v: VERSION, rows: mine.slice(0, limit).map(r => { const o = rowOut_(r, cm); o.tags = tm[r[0]] || []; return o; }), starredCount, counts, tl: tagList_(me[0]), tc, total: mine.length, archDays: ARCHIVE_DAYS, archKeep: ARCHIVE_KEEP_DAYS, archWarn: archWarn_(me[0]), ch: chBefore, mail: Number(PropertiesService.getScriptProperties().getProperty('ML_' + me[0]) || 0) });
+      return out_({ ok: true, v: VERSION, rows: mine.slice(0, limit).map(r => { const o = rowOut_(r, cm); o.tags = tm[r[0]] || []; return o; }), starredCount, counts, tl: tagList_(me[0]), tc, total: mine.length, archDays: ARCHIVE_DAYS, archKeep: ARCHIVE_KEEP_DAYS, archWarn: archWarn_(me[0]), ch: chBefore, mail: Number(PropertiesService.getScriptProperties().getProperty('ML_' + me[0]) || 0), xm: xmMap_(me[0]) });
     }
 
     // ---- تحميل الرسائل المؤرشفة (صفحات) ----
@@ -908,16 +949,18 @@ function doPost_(e) {
 }
 
 // بريد المستخدمة: يصل من سكربت تشغّله هي في حسابها (Gmail) فلا يُقرأ بريد أي حساب آخر
-function mailIn_(me, items) {
+function mailIn_(me, items, em) {
   items = Array.isArray(items) ? items.slice(0, 50) : [];
-  if (!items.length) return;                                        // لا شيء لمعالجته: لا نقرأ الشيت أصلًا
+  if (!items.length) return;
+  em = String(em || '').trim().toLowerCase();
+  const pre = (em && em !== String(me[3] || '').trim().toLowerCase()) ? mcode_(em) + '.' : '';   // بريد إضافي: بادئة قصيرة تمنع تعارض معرّفات المحادثات بين البريدين                                        // لا شيء لمعالجته: لا نقرأ الشيت أصلًا
   const sh = msgs_(), n = sh.getLastRow() - 1;
   const idCol = n > 0 ? sh.getRange(2, 1, n, 1).getValues() : [];   // عمود المعرّفات فقط (أسرع بكثير من قراءة كل الأعمدة)
   const index = {};
   idCol.forEach((r, i) => { index[r[0]] = i; });
   items.forEach(it => {
     if (!it || !it.id) return;
-    const id = 'mail_' + me[0] + '_' + String(it.id).slice(0, 40);
+    const id = 'mail_' + me[0] + '_' + pre + String(it.id).slice(0, 40);
     if (isGone_(id)) return;
     const when = it.date ? new Date(Number(it.date)) : new Date();
     const text = (String(it.subject || '') + '\n' + String(it.body || '')).slice(0, 1000);
@@ -959,7 +1002,8 @@ function handleWhatsApp_(d, key) {
       const name = (c && c.profile && c.profile.name) || m.from;
       let text = m.type === 'text' ? m.text.body : m.type === 'button' ? m.button.text : '[رسالة من نوع: ' + m.type + ']';
       const ts = m.timestamp ? new Date(Number(m.timestamp) * 1000) : new Date();
-      sh.appendRow([m.id, ts, enc_(name), enc_(m.from), '', enc_(text), 'جديدة', '', 'واتساب', owner[0], '']);
+      const line = String((v.metadata && v.metadata.display_phone_number) || '').replace(/\D/g, '');   // رقم الواتساب المستلِم (إن أرسله المزوّد)
+      sh.appendRow([m.id, ts, enc_(name), enc_(m.from), line ? enc_(line) : '', enc_(text), 'جديدة', '', 'واتساب', owner[0], '']);
       queueMsgPush_(owner[0], m.id, 1);
     });
 

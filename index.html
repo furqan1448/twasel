@@ -276,17 +276,21 @@ a.btn{text-decoration:none}
         <small id="mSt"></small>
         <a class="btn sm" href="https://script.google.com/" target="_blank" rel="noopener"><svg class="i"><use href="#pl"/></svg>فتح script.google.com</a>
       </div>
-      <div id="mMan" style="margin-top:12px"><b>خطوات الربط (مرة واحدة)</b>
-        <small>١) افتحي <b>script.google.com</b> بحساب Gmail المسجّل في هذا الحساب (<b class="regE" style="direction:ltr"></b>) ثم «مشروع جديد».</small>
+      <div id="mList" style="margin-top:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="mNew" type="email" dir="ltr" placeholder="إضافة بريد Gmail آخر إلى هذا الحساب" autocomplete="off" style="flex:1 1 210px;width:auto"><button class="btn sm" id="mAdd" type="button">إضافة بريد</button></div>
+      <small>يمكنك ربط حتى 5 بريد إضافي بنفس الحساب، وتصل رسائلها كلها إلى هذا الصندوق. اضغطي «كود الربط» أمام البريد لتظهر الخطوات والكود الخاص به.</small>
+      <div id="mMan" style="margin-top:12px;display:none"><b>خطوات ربط: <span class="regE" style="direction:ltr;unicode-bidi:embed"></span></b>
+        <small>١) افتحي <b>script.google.com</b> وأنتِ داخلة بحساب Gmail هذا البريد تحديدًا (<b class="regE" style="direction:ltr"></b>) ثم «مشروع جديد». كل بريد له مشروع خاص به.</small>
         <small>٢) احذفي كل ما في المحرر والصقي الكود التالي ثم احفظي:</small>
         <code id="mCode"></code><button class="btn ghost sm" id="mCodeCopy" type="button"><svg class="i"><use href="#cp"/></svg>نسخ الكود</button>
         <small style="margin-top:10px">٣) من القائمة اليسرى اضغطي <b>الخدمات (+)</b> ← اختاري <b>Gmail API</b> ← <b>إضافة</b> (مرة واحدة، مجاني).</small>
-        <small>٤) اختاري الدالة <b>setup</b> ثم «تشغيل» ووافقي على الصلاحيات (إن ظهرت «لم يتم التحقق من هذا التطبيق»: «متقدّم» ثم «الانتقال إلى المشروع»). يعمل الكود فقط مع البريد المسجّل، ويتوقف برسالة واضحة إن فُتح بحساب آخر.</small>
+        <small>٤) اختاري الدالة <b>setup</b> ثم «تشغيل» ووافقي على الصلاحيات (إن ظهرت «لم يتم التحقق من هذا التطبيق»: «متقدّم» ثم «الانتقال إلى المشروع»). يعمل الكود فقط مع هذا البريد، ويتوقف برسالة واضحة إن فُتح بحساب آخر.</small>
         <small>٥) تصل رسائلك خلال دقيقة تقريبًا، ويتحول الزر أعلاه إلى «البريد مرتبط ✓».</small>
       </div>
     </div>
     <div class="card panel" id="cBox">
       <small>في Chakra Chat: «WhatsApp Setup» ← «More» ← «Pass-through webhook url»، والصقي الرابط ثم احفظي:</small>
+      <small>لربط أكثر من رقم واتساب بنفس الحساب: الصقي <b>نفس الرابط</b> في إعدادات كل رقم، فتصل رسائلها كلها إلى هذا الصندوق. ويظهر على كل رسالة الرقم الذي وصلت إليه إن أرسله مزوّد الواتساب.</small>
       <code id="cUrl"></code><button class="btn ghost sm" id="cCopy">نسخ الرابط</button>
     </div>
     <div class="chips" id="filters"></div>
@@ -370,7 +374,8 @@ a.btn{text-decoration:none}
 
 <script>
 /* ===== رابط النشر (Apps Script): غيّريه هنا فقط ===== */
-const API = 'https://script.google.com/macros/s/AKfycbzsV0y2RVZK7TH93WhS5OQTIBJTImIZnpe1kRz5WUSx4X-3ANsftk9YtQY-Gx_QbvDn/exec';
+let XM = {}, MX = { reg: '', extra: [], stamps: {} }, MBSEL = '';   /* XM: رمز البريد الإضافي -> البريد */
+const API = 'https://script.google.com/macros/s/AKfycby0yYYDh-TsfnbuG2crvQSV-LbwmlBBnL3PihXj1RpOvxHrnsRRRZtavbegcgKYUB6fgg/exec';
 const UIVER = '2026-11-26-b';   // يظهر أسفل الصفحة: للتأكد أن آخر نسخة من الواجهة هي المحمّلة
 const $ = id => document.getElementById(id);
 const STATUSES = ['جديدة', 'تم الرد', 'لم يُرد عليها'], STAR = 'المميز بنجمة', ARCH = 'الأرشيف';
@@ -476,7 +481,7 @@ const tab=l=>{$('fLogin').style.display=l?'block':'none';$('fReg').style.display
 $('tLogin').onclick=()=>tab(true); $('tReg').onclick=()=>tab(false);
 async function authDone(r){
   if(!r.ok){$('aRes').textContent=r.error||'تعذّر تنفيذ الطلب.';return;}
-  TOKEN=r.token; ME=r.user; pwReset();
+  TOKEN=r.token; ME=r.user; XM=(r.user&&r.user.xm)||{}; pwReset();
   try{localStorage.setItem('tok',TOKEN);localStorage.setItem('me',JSON.stringify(ME));}catch(e){}
   openInbox();
 }
@@ -654,7 +659,7 @@ async function load(silent,force){
     if(r.archDays) ARCHD=r.archDays;
     if(r.archKeep) ARCHK=r.archKeep; ARCHW=r.archWarn||null; setTimeout(archAlert,700);
     if(inArch){ ALL=r.rows; ARCHN=r.total||0; if(r.ar!==undefined) ARC=r.ar; ARCPRE={rows:r.rows,total:ARCHN,ar:r.ar}; render(); return true; }
-    ALL=r.rows; TAGS=r.tl||TAGS; TAGC=r.tc||{}; TAGT=r.total||0; if(TAGF&&!TAGS.includes(TAGF)) TAGF=''; STARN=r.starredCount||0; COUNTS=r.counts||{}; MAILAT=r.mail||0; CH=r.ch||0; mailBtn(); if(!inStar&&!TAGF) MSGBAK=ALL; render(); if(!ARCSCH){ ARCSCH=1; setTimeout(prefetchArch,4000); } return true;
+    ALL=r.rows; TAGS=r.tl||TAGS; TAGC=r.tc||{}; TAGT=r.total||0; if(TAGF&&!TAGS.includes(TAGF)) TAGF=''; STARN=r.starredCount||0; COUNTS=r.counts||{}; MAILAT=r.mail||0; CH=r.ch||0; if(r.xm) XM=r.xm; mailBtn(); if(!inStar&&!TAGF) MSGBAK=ALL; render(); if(!ARCSCH){ ARCSCH=1; setTimeout(prefetchArch,4000); } return true;
   }catch(e){if(!silent)$('list').textContent='تعذّر تحميل الرسائل.'; return false;}
   finally{ LDN--; }
 }
@@ -686,7 +691,7 @@ const nz = t => String(t||'').toLowerCase()
   .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
   .replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 function qmatch(x){
-  const ph=String(x.phone||''), hay=nz([x.name,ph,disp(ph),x.email,x.message,x.note,(x.tags||[]).join(' '),x.source].join(' '));
+  const ph=String(x.phone||''), hay=nz([x.name,ph,disp(ph),x.email,x.line,x.message,x.note,(x.tags||[]).join(' '),x.source].join(' '));
   if(hay.indexOf(QS)>=0) return true;
   return QD.length>=3 && (ph.replace(/\D/g,'').indexOf(QD)>=0 || disp(ph).replace(/\D/g,'').indexOf(QD)>=0);
 }
@@ -758,6 +763,7 @@ function render(){
     const date=new Date(x.date).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'});
     d.innerHTML='<div class="av"></div><div><div class="hd"><label class="ck"'+(inArch?' style="pointer-events:none"':'')+'><input type="checkbox" class="pk"'+(inArch?' style="display:none"':'')+'><b></b><span class="star" style="display:none">'+ic('st')+'</span></label><span class="date">'+date+'</span></div><div class="meta"></div><div class="body"></div><div class="note" style="display:none"></div><div class="badges"><span class="bd">'+ic(srcIc(x.source))+(x.source||'النموذج')+'</span><span class="bd s">'+x.status+'</span></div><div class="acts"></div></div>';
     const pk=d.querySelector('.pk'); pk.checked=SEL.has(x.id); pk.onchange=()=>{pk.checked?SEL.add(x.id):SEL.delete(x.id); render();};
+    { const mb=mboxOf(x); if(mb){ const bd=document.createElement('span'); bd.className='bd s'; bd.style.direction='ltr'; bd.textContent='← '+mb; bd.title=x.source==='البريد'?'البريد الذي وصلت إليه الرسالة':'رقم الواتساب الذي وصلت إليه الرسالة'; d.querySelector('.badges').appendChild(bd); } }
     if(x.starred) d.querySelector('.star').style.display='inline-flex';
     d.querySelector('b').textContent=x.name; d.querySelector('.av').textContent=(x.name||'؟').trim().charAt(0);
     const meta=d.querySelector('.meta');
@@ -788,7 +794,9 @@ function render(){
   more();
 }
 /* رابط محادثة Gmail: معرّف الرسالة في الموقع يحمل معرّف محادثة Gmail في آخره، والحساب يُحدَّد ببريدها المسجّل حتى لا يُفتح حساب آخر مسجّل في المتصفح */
-const gmailUrl=x=>{ const t=String(x&&x.id||'').split('_').slice(2).join('_'); return t?'https://mail.google.com/mail/?authuser='+encodeURIComponent((ME&&ME.email)||'0')+'#all/'+encodeURIComponent(t):''; };
+const gmailUrl=x=>{ let t=String(x&&x.id||'').split('_').slice(2).join('_'), mb=(ME&&ME.email)||'0'; const m=/^([0-9a-f]{6})\.(.+)$/.exec(t); if(m){ t=m[2]; if(XM[m[1]]) mb=XM[m[1]]; } return t?'https://mail.google.com/mail/?authuser='+encodeURIComponent(mb)+'#all/'+encodeURIComponent(t):''; };
+/* البريد/الرقم الذي وصلت إليه الرسالة: يظهر فقط إذا كان للحساب أكثر من بريد أو أكثر من رقم واتساب */
+const mboxOf=x=>{ if(x.source==='البريد'){ if(!Object.keys(XM).length) return ''; const m=/^mail_[^_]+_([0-9a-f]{6})\./.exec(String(x.id||'')); return m?(XM[m[1]]||''):((ME&&ME.email)||''); } if(x.source==='واتساب'&&x.line){ const s=new Set((ALL||[]).filter(q=>q.line).map(q=>q.line)); return s.size>1?disp(x.line):''; } return ''; };
 /* ===== التصنيفات ===== */
 const TCOL={'عاجل':['#B83232','#FCE4E4'],'مهم':['#A66A13','#FFF0D6'],'استفسار':['#3569A8','#E5EFFB'],'طلب':['#73549A','#E8E2F2'],'تعميم':['#47765A','#E3EDE7'],'مالي':['#287969','#DDF1EC'],'إداري':['#865B55','#F0E6E4'],'متابعة':['#626879','#E8E9ED']};
 const tagCol=n=>TCOL[n]||TCOL['متابعة'];
@@ -932,24 +940,59 @@ async function getKey(){ if(!KEY){ const r=await post({action:'keys',token:TOKEN
 const cp=(id,btn)=>navigator.clipboard.writeText($(id).textContent).then(()=>toast('تم النسخ'));
 function mailBtn(){ const ok=MAILAT&&Date.now()-MAILAT<7200000; $('mLbl').textContent=ok?'البريد مرتبط ✓':'ربط البريد'; }
 const MCORE = "const PROP_ = () => PropertiesService.getUserProperties();\n\nfunction post_(api, payload) {\n  try {\n    const r = UrlFetchApp.fetch(api, {\n      method: 'post',\n      contentType: 'text/plain;charset=utf-8',\n      payload: payload,\n      followRedirects: true,\n      muteHttpExceptions: true\n    });\n    const code = r.getResponseCode();\n    const txt = r.getContentText();\n    try {\n      const j = JSON.parse(txt);\n      j._http = code;\n      return j;\n    } catch (je) {\n      return { ok: false, _http: code, _raw: txt.slice(0, 180) };\n    }\n  } catch (e) {\n    return { ok: false, _err: String(e) };\n  }\n}\n\nfunction getFallback_(api, key, em, items) {\n  try {\n    const b64 = Utilities.base64EncodeWebSafe(Utilities.newBlob(JSON.stringify(items)).getBytes());\n    const url = api + '?action=mailIn&k=' + encodeURIComponent(key) + '&em=' + encodeURIComponent(em) + '&items=' + encodeURIComponent(b64);\n    if (url.length > 7500) return null;\n    const r = UrlFetchApp.fetch(url, { followRedirects: true, muteHttpExceptions: true });\n    return JSON.parse(r.getContentText());\n  } catch (e) { return null; }\n}\n\nfunction refresh_(c) {\n  try {\n    const html = UrlFetchApp.fetch(c.site + (c.site.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { muteHttpExceptions: true }).getContentText();\n    const m = html.match(/const API = '(https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[\\w-]+\\/exec)'/);\n    if (m) { PROP_().setProperty('API', m[1]); return m[1]; }\n  } catch (e) {}\n  return '';\n}\n\n// قراءة البريد عبر Gmail API (خدمة متقدمة): حصتها أكبر بكثير من GmailApp ومنفصلة عنها\nfunction listThreads_(q) {\n  if (typeof Gmail === 'undefined') throw new Error('فعّلي خدمة Gmail API: من القائمة اليسرى الخدمات (+) ← Gmail API ← إضافة');\n  const r = Gmail.Users.Threads.list('me', { q: q, maxResults: 25 });\n  return r.threads || [];\n}\nfunction hdr_(m, name) {\n  const h = ((m && m.payload && m.payload.headers) || []).find(x => String(x.name).toLowerCase() === name.toLowerCase());\n  return h ? h.value : '';\n}\nfunction bodyOf_(p) {\n  if (!p) return '';\n  if (p.mimeType === 'text/plain' && p.body && p.body.data) {\n    try { return Utilities.newBlob(Utilities.base64DecodeWebSafe(p.body.data)).getDataAsString('UTF-8'); } catch (e) { return ''; }\n  }\n  const parts = p.parts || [];\n  for (let i = 0; i < parts.length; i++) { const t = bodyOf_(parts[i]); if (t) return t; }\n  return '';\n}\n\nfunction sync(forceAll) {\n  const c = cfg_(), P = PROP_();\n  if (!c.key || !c.api) return { ok: false, reason: 'missing_cfg' };\n  const last = forceAll ? 0 : Number(P.getProperty('LAST') || 0), now = Date.now();\n  const me = (Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail() || '').toLowerCase();\n\n  // التحقق من أن البريد المفتوح في المتصفح يطابق البريد المسجّل في حساب المستخدمة بالموقع\n  if (forceAll === 'force' && c.regEmail && me && c.regEmail !== me) {\n    // force override allowed\n  } else if (c.regEmail && me && c.regEmail !== me) {\n    return { ok: false, emailMismatch: true, expected: c.regEmail, actual: me };\n  }\n\n  const q = last ? ('after:' + Math.floor((last - 300000) / 1000) + ' (in:inbox OR in:sent)') : 'newer_than:7d (in:inbox OR in:sent)';\n  const items = listThreads_(q).map(th => {\n    const t = Gmail.Users.Threads.get('me', th.id, { format: 'full' });\n    const ms = t.messages || [], m = ms[ms.length - 1] || {}, f = ms[0] || m, from = hdr_(m, 'From');\n    return {\n      id: th.id,\n      date: Number(m.internalDate) || Date.now(),\n      from: from,\n      subject: hdr_(f, 'Subject'),\n      body: (bodyOf_(m.payload) || m.snippet || '').slice(0, 800),\n      fromMe: (m.labelIds || []).indexOf('SENT') >= 0 || (!!me && from.toLowerCase().indexOf(me) >= 0)\n    };\n  });\n  if (!forceAll && !items.length && now - Number(P.getProperty('PING') || 0) < 1800000) return { ok: true, count: 0, email: me };\n  const payload = JSON.stringify({ action: 'mailIn', token: c.key, em: me, items: items });\n  let r = post_(c.api, payload);\n  if ((!r || !r.ok) && r && r.auth !== false && !r.emailMismatch) {\n    const g = getFallback_(c.api, c.key, me, items);\n    if (g && (g.ok || g.emailMismatch)) r = g;\n  }\n  if ((!r || !r.ok) && !r.emailMismatch && c.site) {\n    const a = refresh_(c);\n    if (a) r = post_(a, payload);\n  }\n  if (r && r.ok) {\n    P.setProperty('LAST', String(now));\n    P.setProperty('PING', String(now));\n    r.synced = items.length;\n    r.email = me;\n  }\n  return r || { ok: false };\n}\n\n// المشغّل الزمني يمرّر كائن حدث للدالة، فنستخدم دالة وسيطة حتى لا تُعاد مزامنة كل الرسائل كل دقيقة\nfunction tick() {\n  const P = PROP_();\n  try {\n    const r = sync(false) || {};\n    P.setProperty('LASTRUN', new Date().toISOString() + ' | ' + (r.ok ? 'ok' : 'FAIL ' + JSON.stringify(r).slice(0, 150)));\n  } catch (e) {\n    P.setProperty('LASTRUN', new Date().toISOString() + ' | ERROR ' + String(e).slice(0, 150));\n  }\n}\n\nfunction status() {\n  const tr = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction() + ' (' + t.getEventType() + ')');\n  Logger.log('المشغّلات: ' + (tr.length ? tr.join(' | ') : 'لا يوجد مشغّل! شغّلي setup'));\n  Logger.log('آخر تشغيل تلقائي: ' + (PROP_().getProperty('LASTRUN') || 'لم يعمل بعد'));\n}\n\n";
-$('mToggle').onclick=async()=>{
-  tg('mBox');
-  const ok=MAILAT&&Date.now()-MAILAT<7200000;
-  const userEmail=(ME&&ME.email)||'';
-  $('mSt').textContent=ok?'✅ بريدك الخاص ('+userEmail+') مرتبط ويعمل. آخر مزامنة: '+new Date(MAILAT).toLocaleTimeString('ar-SA',{timeStyle:'short'}):'بريدك الخاص ('+userEmail+') غير مرتبط بعد.';
-  const KY=await getKey();
-  if(!KY){ $('mSt').textContent='تعذّر تجهيز الرابط، أعيدي تسجيل الدخول.'; return; }
+function mailCode(email){
   const site=location.origin+location.pathname;
-  document.querySelectorAll('.regE').forEach(e=>e.textContent=userEmail);
+  const em=String(email||'').toLowerCase();
+  document.querySelectorAll('.regE').forEach(e=>e.textContent=em);
+  $('mMan').style.display='block';
   $('mCode').textContent=
 "const SITE = '"+site+"';\n"+
 "const API_FALLBACK = '"+API+"';\n"+
-"const TOKEN = '"+KY+"';\n"+
-"const REG_EMAIL = '"+String(userEmail).toLowerCase()+"';   // بريد حسابك في الموقع: لا يعمل الكود إلا به\n\n"+
+"const TOKEN = '"+KEY+"';\n"+
+"const REG_EMAIL = '"+em+"';   // البريد المخصص لهذا الكود: لا يعمل إلا به\n\n"+
 "function cfg_() { return { key: TOKEN, api: PropertiesService.getUserProperties().getProperty('API') || API_FALLBACK, site: SITE, regEmail: REG_EMAIL }; }\n\n"+
 MCORE+"\n"+
-"function diagnose() {\n  const c = cfg_(), me = (Session.getEffectiveUser().getEmail() || '').toLowerCase();\n  Logger.log('1) الحساب الحالي: ' + me + ' | المسجّل في الموقع: ' + c.regEmail);\n  try { const g = UrlFetchApp.fetch(c.api, { muteHttpExceptions: true, followRedirects: true }); Logger.log('2) الخادم: ' + g.getResponseCode() + ' ' + g.getContentText().slice(0, 150)); } catch (e) { Logger.log('2) تعذّر الوصول للخادم: ' + e); }\n  try { Logger.log('3) عدد المحادثات في بريدك: ' + listThreads_('newer_than:7d (in:inbox OR in:sent)').length); } catch (e) { Logger.log('3) تعذّر قراءة Gmail: ' + e); }\n  Logger.log('4) نتيجة الربط: ' + JSON.stringify(post_(c.api, JSON.stringify({ action: 'mailIn', token: c.key, em: me, items: [] }))));\n}\n\n"+
-"function setup() {\n  const r = sync(true);\n  Logger.log(JSON.stringify(r));\n  if (r && r.emailMismatch) throw new Error('هذا الحساب (' + r.actual + ') ليس البريد المسجّل (' + r.expected + '). افتحي script.google.com بالحساب المسجّل.');\n  if (!r || !r.ok) throw new Error('تعذّر الربط: ' + JSON.stringify(r));\n  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('tick').timeBased().everyMinutes(1).create();\n  Logger.log('تم الربط ✓');\n}\n";
+"function diagnose() {\n  const c = cfg_(), me = (Session.getEffectiveUser().getEmail() || '').toLowerCase();\n  Logger.log('1) الحساب الحالي: ' + me + ' | المخصص لهذا الكود: ' + c.regEmail);\n  try { const g = UrlFetchApp.fetch(c.api, { muteHttpExceptions: true, followRedirects: true }); Logger.log('2) الخادم: ' + g.getResponseCode() + ' ' + g.getContentText().slice(0, 150)); } catch (e) { Logger.log('2) تعذّر الوصول للخادم: ' + e); }\n  try { Logger.log('3) عدد المحادثات في بريدك: ' + listThreads_('newer_than:7d (in:inbox OR in:sent)').length); } catch (e) { Logger.log('3) تعذّر قراءة Gmail: ' + e); }\n  Logger.log('4) نتيجة الربط: ' + JSON.stringify(post_(c.api, JSON.stringify({ action: 'mailIn', token: c.key, em: me, items: [] }))));\n}\n\n"+
+"function setup() {\n  const r = sync(true);\n  Logger.log(JSON.stringify(r));\n  if (r && r.emailMismatch) throw new Error('هذا الحساب (' + r.actual + ') ليس البريد المخصص لهذا الكود (' + REG_EMAIL + '). افتحي script.google.com بحساب ذلك البريد، أو أضيفي هذا البريد إلى حسابك في الموقع أولًا.');\n  if (!r || !r.ok) throw new Error('تعذّر الربط: ' + JSON.stringify(r));\n  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));\n  ScriptApp.newTrigger('tick').timeBased().everyMinutes(1).create();\n  Logger.log('تم الربط ✓');\n}\n";
+  $('mMan').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function mailRows(){
+  const box=$('mList'); if(!box) return; box.innerHTML='';
+  const all=[{e:MX.reg||((ME&&ME.email)||'').toLowerCase(),main:true}].concat((MX.extra||[]).map(e=>({e,main:false})));
+  all.forEach(o=>{
+    const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)';
+    const nm=document.createElement('span'); nm.style.cssText='flex:1 1 180px;direction:ltr;text-align:left;word-break:break-all;font-weight:700'; nm.textContent=o.e; row.appendChild(nm);
+    if(o.main){ const b=document.createElement('span'); b.className='bd s'; b.textContent='الأساسي'; row.appendChild(b); }
+    const at=Number((MX.stamps||{})[o.e]||0), ok=at&&Date.now()-at<7200000;
+    const st=document.createElement('span'); st.className='bd '+(ok?'ok':'s'); st.textContent=ok?'مرتبط ✓':(at?'توقفت المزامنة':'لم يُربط بعد'); if(at) st.title='آخر مزامنة: '+new Date(at).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}); row.appendChild(st);
+    const cb=document.createElement('button'); cb.type='button'; cb.className='btn ghost sm'; cb.textContent='كود الربط'; cb.onclick=()=>{ MBSEL=o.e; mailCode(o.e); }; row.appendChild(cb);
+    if(!o.main){ const db=document.createElement('button'); db.type='button'; db.className='btn danger sm'; db.textContent='حذف'; db.onclick=async()=>{
+      if(!confirm('حذف '+o.e+' من هذا الحساب؟ تبقى رسائله السابقة في الصندوق، ويتوقف وصول الجديد منه.')) return;
+      const r=await postSafe({action:'mailDel',token:TOKEN,email:o.e}); if(r.auth===false){logout();return;}
+      if(!r.ok){ toast(r.error||'تعذّر الحذف',1); return; }
+      MX.extra=r.extra||[]; XM=r.xm||{}; if(MBSEL===o.e){ MBSEL=''; $('mMan').style.display='none'; } mailRows(); render(); toast('تم حذف البريد من الحساب');
+    }; row.appendChild(db); }
+    box.appendChild(row);
+  });
+}
+$('mToggle').onclick=async()=>{
+  tg('mBox');
+  const KY=await getKey();
+  if(!KY){ $('mSt').textContent='تعذّر تجهيز الرابط، أعيدي تسجيل الدخول.'; return; }
+  const ok=MAILAT&&Date.now()-MAILAT<7200000;
+  $('mSt').textContent=ok?'✅ البريد مرتبط ويعمل. آخر مزامنة: '+new Date(MAILAT).toLocaleTimeString('ar-SA',{timeStyle:'short'}):'لم يُربط أي بريد بعد، أو توقفت المزامنة.';
+  const r=await postSafe({action:'mailList',token:TOKEN});
+  if(r.auth===false){logout();return;}
+  if(r.ok){ MX={reg:r.reg,extra:r.extra||[],stamps:r.stamps||{}}; XM=r.xm||{}; }
+  mailRows();
+};
+$('mAdd').onclick=async()=>{
+  const em=$('mNew').value.trim().toLowerCase(); if(!em){ toast('اكتبي البريد أولًا',1); return; }
+  const b=$('mAdd'); b.disabled=true;
+  const r=await postSafe({action:'mailAdd',token:TOKEN,email:em}); b.disabled=false;
+  if(r.auth===false){logout();return;}
+  if(!r.ok){ toast(r.error||'تعذّرت الإضافة',1); return; }
+  MX.extra=r.extra||[]; XM=r.xm||{}; $('mNew').value=''; mailRows(); MBSEL=em; mailCode(em); toast('أُضيف البريد، والآن اربطيه بالكود أدناه');
 };
 $('mCodeCopy').onclick=()=>navigator.clipboard.writeText($('mCode').textContent).then(()=>toast('تم نسخ الكود'));
 $('cToggle').onclick=async()=>{ tg('cBox'); $('cUrl').textContent=API+'?k='+await getKey(); };
@@ -1531,7 +1574,7 @@ function archAlert(){   /* مرة واحدة يوميًا عند وجود رسا
 /* ---------- البداية ---------- */
 if(U){ initPublic(); setInterval(pubRefresh,30000); document.addEventListener('visibilitychange',pubRefresh); }
 else{
-  try{TOKEN=localStorage.getItem('tok')||'';ME=JSON.parse(localStorage.getItem('me')||'null');}catch(e){}
+  try{TOKEN=localStorage.getItem('tok')||'';ME=JSON.parse(localStorage.getItem('me')||'null');XM=(ME&&ME.xm)||{};}catch(e){}
   if(TOKEN&&ME) openInbox(); else show('auth');
 }
 
