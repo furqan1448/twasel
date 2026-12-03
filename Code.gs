@@ -3,7 +3,7 @@
 // مهم: عند أي تحديث لا تنشئي «عملية نشر جديدة». استخدمي: نشر ← إدارة عمليات النشر ← ✏️ تعديل ← الإصدار: «إصدار جديد» ← نشر.
 // بهذه الطريقة يبقى رابط /exec نفسه، فلا يحتاج أي مستخدم لتغيير رابط Meta أو أي ربط آخر.
 const WA_VERIFY_TOKEN = 'furqan-wa-2026';   // أي كلمة تختارينها، وتكتبينها نفسها في Meta
-const VERSION = '2026-12-01-multimail';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
+const VERSION = '2026-12-03-kv-lite';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
 const MSG = 'الرسائل', USR = 'المستخدمون';
 const COLS = 11;                              // عدد أعمدة جدول الرسائل
 const DEL = 'محذوفة';                         // قديم: صفوف قديمة تُحذف تلقائيًا من الشيت ولا يُكتب هذا النص بعد الآن
@@ -102,7 +102,7 @@ function remOut_(r) {
   };
 }
 let LASTRP_ = 0;  // العلامة السابقة لآخر rtouch_
-function rtouch_(id) { LASTRP_ = remChOf_(id); return stampBump_('RC_' + id); }
+function rtouch_(id) { LASTRP_ = remChOf_(id); PropertiesService.getScriptProperties().setProperty('RDN', '0'); return stampBump_('RC_' + id); }   // RDN=0: يُجبر مشغّل التنبيهات على فحص التذكيرات في دقيقته القادمة
 function remChOf_(id) { return Math.max(Number(PropertiesService.getScriptProperties().getProperty('RC_' + id) || 0), glOf_()); }
 function findRem_(sh, id, me) {
   const n = sh.getLastRow() - 1; if (n < 1) return null;
@@ -175,8 +175,8 @@ function sendPush_(endpoint, cache) {   // إشعار بلا حمولة: الـ 
   try { return UrlFetchApp.fetch(endpoint, { method: 'post', headers: { Authorization: auth, TTL: '86400', Urgency: 'high' }, muteHttpExceptions: true }).getResponseCode(); }
   catch (e) { return 0; }
 }
-function subs_(uid) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('PS_' + uid) || '[]'); } catch (e) { return []; } }
-function setSubs_(uid, a) { const P = PropertiesService.getScriptProperties(); if (a.length) P.setProperty('PS_' + uid, JSON.stringify(a)); else P.deleteProperty('PS_' + uid); }
+function subs_(uid) { try { const v = JSON.parse(kvGet_('PS_' + uid) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function setSubs_(uid, a) { kvSet_('PS_' + uid, a.length ? JSON.stringify(a) : ''); }
 function pushAll_(uid, cache, kind) {   // يرسل لأجهزتها، ويحذف الأجهزة المنتهية. يعيد عدد ما وصل. kind='msg': للأجهزة المفعّل عليها «جميع الرسائل» فقط
   const gone = []; let okN = 0;
   subs_(uid).forEach(s => {
@@ -205,21 +205,27 @@ function flushMsgPush_() {
   });
 }
 function pushTick() {
+  // فحص سريع بلا قفل ولا قراءة للشيت: إن لم يحن أي موعد نخرج فورًا (يوفّر وقت المشغّلات اليومي المحدود).
+  // RDN = أقرب موعد تذكير قادم يحسبه آخر فحص كامل، و0 = «تغيّرت التذكيرات فافحصي». وفحص كامل كل 10 دقائق على الأقل.
+  const P = PropertiesService.getScriptProperties(), now = Date.now();
+  if (Number(P.getProperty('RDN') || 0) > now && now - Number(P.getProperty('RDS') || 0) < 600000) return;
+  const claimed = [], lock = LockService.getScriptLock();
   // نسجّل «وقت الإرسال» في الشيت قبل إرسال الإشعار، لأن الجوال يستدعي remDue فور وصول الإشعار.
-  // (كان التسجيل يتم بعد الإرسال، فيصل الجوال أحيانًا قبل التسجيل ولا يجد التذكير فيعرض نصًا عامًا بدل عنوان التذكير)
-  const now = Date.now(), claimed = [], lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const sh = rems_(), n = sh.getLastRow() - 1; if (n < 1) return;
-    const has = {};
+    const sh = rems_(), n = sh.getLastRow() - 1;
+    if (n < 1) { P.setProperty('RDN', '9000000000000000'); P.setProperty('RDS', String(now)); return; }
+    const has = {}; let nextDue = 9000000000000000;
     sh.getRange(2, 1, n, RCOLS).getValues().forEach((r, i) => {
       const due = Number(r[3]) || 0;
+      if (r[4] !== 'مكتمل' && due > now && due < nextDue) nextDue = due;
       if (r[4] === 'مكتمل' || !due || due > now || now - due > 86400000 || Number(r[13]) === due) return;
       const uid = r[2]; if (has[uid] === undefined) has[uid] = subs_(uid).length > 0;
       if (!has[uid]) return;
       sh.getRange(i + 2, 14, 1, 2).setValues([[due, now]]);
       claimed.push({ id: r[0], uid: uid, due: due });
     });
+    P.setProperty('RDN', String(nextDue)); P.setProperty('RDS', String(now));
   } finally { lock.releaseLock(); }
   if (!claimed.length) return;
   const cache = {}, byUid = {}, failed = [];
@@ -230,9 +236,11 @@ function pushTick() {
   try {
     const sh = rems_(), n = sh.getLastRow() - 1, ids = sh.getRange(2, 1, n, 1).getValues();
     failed.forEach(c => { const i = ids.findIndex(x => x[0] === c.id); if (i >= 0) sh.getRange(i + 2, 14, 1, 2).setValues([['', '']]); });
+    P.setProperty('RDN', '0');   // لتُفحص التذكيرات في الدقيقة القادمة وتُعاد المحاولة
   } finally { lock.releaseLock(); }
 }
 function installPushTrigger() {
+  PropertiesService.getScriptProperties().setProperty('RDN', '0');
   ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'pushTick') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('pushTick').timeBased().everyMinutes(1).create();
   vapid_();
@@ -324,19 +332,82 @@ function dropUsers_() { UC_ = null; CacheService.getScriptCache().remove('USERS'
 // الجلسة (تسجيل الدخول من الموقع): تُحفظ بصمتها فقط، وتنتهي بعد 30 يومًا، وتُلغى عند تغيير/استعادة كلمة المرور.
 // مفتاح الربط (العمود «الرمز» في المستخدمون): يُستخدم في روابط الواتساب وسكربت البريد، ويسمح بإضافة الرسائل فقط ولا يقرأ شيئًا.
 function sh_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'ss:' + s)).slice(0, 16); }
-function sessions_(id) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('S_' + id) || '[]'); } catch (e) { return []; } }
+
+// ===== مخزن الجلسات وأجهزة التنبيه: ورقة مخفية «الجلسات_والأجهزة» بدل خصائص السكربت (حدّها 500 كيلوبايت) =====
+// كل صف: المفتاح | القيمة (JSON) | آخر تحديث. المفاتيح كما كانت: S_<معرّف> للجلسات، PS_<معرّف> لأجهزة التنبيه.
+// القراءة تمر أولًا بذاكرة مؤقتة (10 دقائق) فلا يبطؤ الموقع، والكتابة تحت القفل وتحدّث الذاكرة فورًا.
+// البيانات القديمة في الخصائص تُنقل تلقائيًا عند أول قراءة (ويمكن نقلها كلها دفعة واحدة بتشغيل migrateToSheet).
+const KVS = 'الجلسات_والأجهزة', KV_TTL = 600;
+let KVM_ = null;
+function kvSh_() {
+  const existed = !!ss_().getSheetByName(KVS), sh = sheet_(KVS, ['المفتاح', 'القيمة', 'آخر تحديث']);
+  if (!existed) { try { sh.getRange('A:B').setNumberFormat('@'); sh.hideSheet(); } catch (e) {} }
+  return sh;
+}
+function kvLoad_() {
+  if (KVM_) return KVM_;
+  const sh = kvSh_(), n = sh.getLastRow() - 1, m = {};
+  if (n > 0) sh.getRange(2, 1, n, 2).getValues().forEach((r, i) => { if (r[0]) m[String(r[0])] = { row: i + 2, val: String(r[1] == null ? '' : r[1]) }; });
+  return (KVM_ = m);
+}
+function kvGet_(key) {
+  const cache = CacheService.getScriptCache(), hit = cache.get('kv_' + key);
+  if (hit !== null) return hit.slice(1) || null;
+  const e = kvLoad_()[key]; let v = e ? e.val : '';
+  if (!v) {   // نقل لمرة واحدة من خصائص السكربت القديمة
+    const P = PropertiesService.getScriptProperties(), old = P.getProperty(key);
+    if (old) { kvSet_(key, old); P.deleteProperty(key); v = old; }
+  }
+  try { cache.put('kv_' + key, 'v' + v, KV_TTL); } catch (err) {}
+  return v || null;
+}
+function kvSet_(key, val) {   // val فارغة = حذف القيمة (يبقى الصف فارغًا حتى لا تتغير أرقام الصفوف)
+  val = (val == null) ? '' : String(val);
+  const lock = LockService.getScriptLock(), had = lock.hasLock(); if (!had) lock.waitLock(20000);
+  try {
+    KVM_ = null;
+    const e = kvLoad_()[key], sh = kvSh_();
+    if (e) { if (e.val !== val) sh.getRange(e.row, 2, 1, 2).setValues([[val, new Date()]]); }
+    else if (val) sh.appendRow([key, val, new Date()]);
+    KVM_ = null;
+    try { CacheService.getScriptCache().put('kv_' + key, 'v' + val, KV_TTL); } catch (err) {}
+  } finally { if (!had) lock.releaseLock(); }
+}
+// عند تسجيل جهاز: يُفصل عن أي حساب آخر سُجّل به سابقًا (بلا قراءة أجهزة كل الحسابات واحدًا واحدًا)
+function dropEndpointElsewhere_(e, myId) {
+  const ids = {};
+  Object.keys(kvLoad_()).forEach(k => { if (k.indexOf('PS_') === 0 && k !== 'PS_' + myId) ids[k.slice(3)] = 1; });
+  PropertiesService.getScriptProperties().getKeys().forEach(k => { if (k.indexOf('PS_') === 0 && k !== 'PS_' + myId) ids[k.slice(3)] = 1; });   // ما لم يُنقل بعد
+  Object.keys(ids).forEach(uid => { const o = subs_(uid); if (o.some(s => s.e === e)) setSubs_(uid, o.filter(s => s.e !== e)); });
+}
+// تشغيل مرة واحدة من المحرر (اختياري): ينقل كل الجلسات والأجهزة القديمة من الخصائص إلى الورقة دفعة واحدة
+function migrateToSheet() {
+  const P = PropertiesService.getScriptProperties(), all = P.getProperties(), keys = Object.keys(all).filter(k => /^(S|PS)_/.test(k));
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    KVM_ = null; const m = kvLoad_(), sh = kvSh_(), add = [];
+    keys.forEach(k => { if (all[k] && !(m[k] && m[k].val)) add.push([k, all[k], new Date()]); });
+    if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 3).setValues(add);
+    keys.forEach(k => P.deleteProperty(k));
+    KVM_ = null;
+    const ck = keys.map(k => 'kv_' + k), c = CacheService.getScriptCache();
+    for (let i = 0; i < ck.length; i += 90) c.removeAll(ck.slice(i, i + 90));
+  } finally { lock.releaseLock(); }
+  Logger.log('تم نقل ' + keys.length + ' مفتاحًا (جلسات وأجهزة) إلى ورقة «' + KVS + '».');
+}
+function sessions_(id) { try { const v = JSON.parse(kvGet_('S_' + id) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function newSession_(id) {
   const secret = Utilities.getUuid() + Utilities.getUuid(), now = Math.floor(Date.now() / 60000);
   const keep = sessions_(id).filter(x => parseInt(x.slice(16), 36) > now).slice(-4);
   keep.push(sh_(secret) + (now + 30 * 1440).toString(36));
-  PropertiesService.getScriptProperties().setProperty('S_' + id, JSON.stringify(keep));
+  kvSet_('S_' + id, JSON.stringify(keep));
   return id + '.' + secret;
 }
-function endSessions_(id) { PropertiesService.getScriptProperties().deleteProperty('S_' + id); }
+function endSessions_(id) { kvSet_('S_' + id, ''); }
 function dropSession_(t) {
   t = String(t || ''); const i = t.indexOf('.'); if (i < 1) return;
   const id = t.slice(0, i), h = sh_(t.slice(i + 1));
-  PropertiesService.getScriptProperties().setProperty('S_' + id, JSON.stringify(sessions_(id).filter(x => x.slice(0, 16) !== h)));
+  const left = sessions_(id).filter(x => x.slice(0, 16) !== h); kvSet_('S_' + id, left.length ? JSON.stringify(left) : '');
 }
 function userBySession_(t) {
   t = String(t || ''); const i = t.indexOf('.'); if (i < 1) return null;
@@ -718,7 +789,7 @@ function doPost_(e) {
       if (!/^https:\/\//.test(e) || e.length > 700) return out_({ ok: false, error: 'اشتراك غير صالح.' });
       const mine = subs_(me[0]);
       if (!mine.some(s => s.e === e)) {   // جهاز جديد لهذا الحساب: يُفصل عن أي حساب آخر سُجّل به سابقًا (دخلت منه مستخدمة أخرى)
-        allUsers_().forEach(u => { if (u[0] !== me[0]) { const o = subs_(u[0]); if (o.some(s => s.e === e)) setSubs_(u[0], o.filter(s => s.e !== e)); } });
+        dropEndpointElsewhere_(e, me[0]);
       }
       const md = d.mode === 'all' ? 'all' : d.mode === 'rem' ? 'rem' : '', old = mine.find(s => s.e === e), mode = md || (old && old.m) || 'rem';   // الافتراضي: التذكيرات فقط
       const a = mine.filter(s => s.e !== e); a.push({ e: e, t: Date.now(), m: mode });
