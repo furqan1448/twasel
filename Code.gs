@@ -3,7 +3,7 @@
 // مهم: عند أي تحديث لا تنشئي «عملية نشر جديدة». استخدمي: نشر ← إدارة عمليات النشر ← ✏️ تعديل ← الإصدار: «إصدار جديد» ← نشر.
 // بهذه الطريقة يبقى رابط /exec نفسه، فلا يحتاج أي مستخدم لتغيير رابط Meta أو أي ربط آخر.
 const WA_VERIFY_TOKEN = 'furqan-wa-2026';   // أي كلمة تختارينها، وتكتبينها نفسها في Meta
-const VERSION = '2026-12-03-kv-lite';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
+const VERSION = '2026-12-05-scale';               // رقم الإصدار: يظهر عند فتح رابط النشر في المتصفح، ليُعرف هل النشر يعمل بآخر كود
 const MSG = 'الرسائل', USR = 'المستخدمون';
 const COLS = 11;                              // عدد أعمدة جدول الرسائل
 const DEL = 'محذوفة';                         // قديم: صفوف قديمة تُحذف تلقائيًا من الشيت ولا يُكتب هذا النص بعد الآن
@@ -266,7 +266,9 @@ function users_() {
 // (الأرشفة التلقائية، التنظيف، أو تعديل يدوي في الشيت) فتُعيد كل الأجهزة تحميل بياناتها فورًا.
 function stampBump_(key) {
   const P = PropertiesService.getScriptProperties(), old = Number(P.getProperty(key) || 0), v = Math.max(Date.now(), old + 1);
-  P.setProperty(key, String(v)); return v;
+  P.setProperty(key, String(v));
+  const m = /^(CH|RC|AR)_(.+)$/.exec(key); if (m) { try { CacheService.getScriptCache().remove('pl_' + m[2]); } catch (e) {} }   // لا يبقى فحص قديم في الذاكرة بعد أي تغيير
+  return v;
 }
 function glOf_() { return Number(PropertiesService.getScriptProperties().getProperty('GL') || 0); }
 function touchAll_() { return stampBump_('GL'); }
@@ -313,21 +315,40 @@ function setMailStamp_(me, em) {   // آخر مزامنة لكل بريد على
 }
 // عند أي تعديل يدوي في الشيت تُمسح ذاكرة المستخدمين المؤقتة، فتظهر صلاحية «مسؤول» فور كتابتها دون انتظار
 function onEdit(e) {
-  try { CacheService.getScriptCache().remove('USERS'); } catch (err) {}
+  try { usersCacheDrop_(); } catch (err) {}
   try { touchAll_(); } catch (err) {}   // تعديل يدوي في الشيت (رسالة/حالة/تذكير...) يظهر فورًا في الموقع لكل المستخدمات
 }
 
 let UC_ = null;   // المستخدمون: تُقرأ من ذاكرة مؤقتة (10 دقائق) بدل قراءة الشيت مع كل طلب
 function allUsers_() {
   if (UC_) return UC_;
-  const cache = CacheService.getScriptCache(), c = cache.get('USERS');
+  const c = usersCacheGet_();
   if (c) { try { return (UC_ = JSON.parse(c)); } catch (e) {} }
   const sh = users_();
   UC_ = sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues();
-  try { cache.put('USERS', JSON.stringify(UC_), 600); } catch (e) {}
+  try { usersCachePut_(JSON.stringify(UC_)); } catch (e) {}
   return UC_;
 }
-function dropUsers_() { UC_ = null; CacheService.getScriptCache().remove('USERS'); }
+function dropUsers_() { UC_ = null; usersCacheDrop_(); }
+// حد الذاكرة المؤقتة 100KB للقيمة الواحدة (والعربية بايتان للحرف): مع مئات المستخدمات كانت القيمة تتجاوز الحد فتُقرأ الورقة مع كل طلب. الآن تُقسَّم لقطع.
+const UCH_ = 30000;
+function usersCacheGet_() {
+  const c = CacheService.getScriptCache(), n = Number(c.get('USERS_N') || 0); if (!n) return null;
+  const keys = []; for (let i = 0; i < n; i++) keys.push('USERS_' + i);
+  const m = c.getAll(keys); let s = '';
+  for (let i = 0; i < n; i++) { if (m[keys[i]] == null) return null; s += m[keys[i]]; }
+  return s;
+}
+function usersCachePut_(json) {
+  const c = CacheService.getScriptCache(), o = {}; let n = 0;
+  for (let i = 0; i < json.length; i += UCH_) o['USERS_' + (n++)] = json.slice(i, i + UCH_);
+  o['USERS_N'] = String(n); c.putAll(o, 600);
+}
+function usersCacheDrop_() {
+  const c = CacheService.getScriptCache(), n = Number(c.get('USERS_N') || 0), keys = ['USERS_N', 'USERS'];
+  for (let i = 0; i < Math.max(n, 12); i++) keys.push('USERS_' + i);
+  c.removeAll(keys);
+}
 // ===== الجلسات: منفصلة تمامًا عن «مفتاح الربط» =====
 // الجلسة (تسجيل الدخول من الموقع): تُحفظ بصمتها فقط، وتنتهي بعد 30 يومًا، وتُلغى عند تغيير/استعادة كلمة المرور.
 // مفتاح الربط (العمود «الرمز» في المستخدمون): يُستخدم في روابط الواتساب وسكربت البريد، ويسمح بإضافة الرسائل فقط ولا يقرأ شيئًا.
@@ -637,8 +658,15 @@ function doPost_(e) {
     if (!me) return out_({ ok: false, error: 'انتهت الجلسة، يرجى تسجيل الدخول.', auth: false });
 
     if (d.action === 'poll') {
-      const PP = PropertiesService.getScriptProperties(), g = k => Number(PP.getProperty(k) || 0), gl = g('GL'), id = me[0];   // علامة GL تُقرأ مرة واحدة بدل ثلاث
-      return out_({ ok: true, ch: Math.max(g('CH_' + id), gl), rc: Math.max(g('RC_' + id), gl), ar: Math.max(g('AR_' + id), gl), mail: g('ML_' + id), adm: isAdm_(me), an: g('ANN_LAST'), me: { name: String(me[1] || ''), phone: String(me[2] || ''), email: String(me[3] || '') } });
+      // العلامات تُخزَّن 5 ثوانٍ في الذاكرة المؤقتة (وتُمسح فور أي تغيير يخصها) بدل 6 قراءات من الخصائص في كل فحص
+      const id = me[0], cache = CacheService.getScriptCache(); let st = null;
+      try { const c = cache.get('pl_' + id); if (c) st = JSON.parse(c); } catch (e) {}
+      if (!st) {
+        const PP = PropertiesService.getScriptProperties(), g = k => Number(PP.getProperty(k) || 0), gl = g('GL');
+        st = { ch: Math.max(g('CH_' + id), gl), rc: Math.max(g('RC_' + id), gl), ar: Math.max(g('AR_' + id), gl), mail: g('ML_' + id), an: g('ANN_LAST') };
+        try { cache.put('pl_' + id, JSON.stringify(st), 5); } catch (e) {}
+      }
+      return out_({ ok: true, ch: st.ch, rc: st.rc, ar: st.ar, mail: st.mail, adm: isAdm_(me), an: st.an, me: { name: String(me[1] || ''), phone: String(me[2] || ''), email: String(me[3] || '') } });
     }
 
     // ---- الإعلانات: القراءة لكل مستخدمة، والنشر والحذف للمسؤولة فقط (يُتحقق منها هنا في الخادم) ----
