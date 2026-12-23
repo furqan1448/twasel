@@ -294,6 +294,7 @@ a.btn{text-decoration:none}
       <code id="cUrl"></code><button class="btn ghost sm" id="cCopy">نسخ الرابط</button>
     </div>
     <div class="chips" id="filters"></div>
+    <div class="chips" id="srcTabs"></div>
     <div class="qw"><svg class="i"><use href="#sr"/></svg><input type="search" id="q" placeholder="بحث" autocomplete="off" enterkeyhint="search"></div>
     <p id="archNote" style="margin:2px 2px 12px;font-size:13px;color:var(--mut);line-height:1.8"></p>
     <div id="list"></div>
@@ -376,7 +377,7 @@ a.btn{text-decoration:none}
 /* ===== رابط النشر (Apps Script): غيّريه هنا فقط ===== */
 let XM = {}, MX = { reg: '', extra: [], stamps: {} }, MBSEL = '';   /* XM: رمز البريد الإضافي -> البريد */
 const API = 'https://script.google.com/macros/s/AKfycbyF7E_Qf9oJYaAbkH8SBJEmJrsoQiVkbmUVPzOxag6wqQOVBOQ7zOF7JzHvRgdFJNacEw/exec';
-const UIVER = '2026-11-26-b';   // يظهر أسفل الصفحة: للتأكد أن آخر نسخة من الواجهة هي المحمّلة
+const UIVER = '2026-12-23-a';   // يظهر أسفل الصفحة: للتأكد أن آخر نسخة من الواجهة هي المحمّلة
 const $ = id => document.getElementById(id);
 const STATUSES = ['جديدة', 'تم الرد', 'لم يُرد عليها'], STAR = 'المميز بنجمة', ARCH = 'الأرشيف';
 const U = new URLSearchParams(location.search).get('u');
@@ -704,6 +705,27 @@ $('q').addEventListener('input',()=>{
   },200);
 });
 const srcIc = s => s==='واتساب'?'wa':s==='البريد'?'ml':'fm';
+/* تصنيف حسب المصدر: الواتساب لحال والبريد لحال */
+let SRC='';   /* '' = الكل، وإلا wa / ml / fm */
+function renderSrc(){
+  const t=$('srcTabs'); t.innerHTML='';
+  [['','','كل المصادر'],['wa','wa','الواتساب'],['ml','ml','البريد'],['fm','fm','النموذج']].forEach(([k,i,label])=>{
+    const b=document.createElement('button'); b.className='chip'+(SRC===k?' on':''); b.innerHTML=(i?ic(i)+' ':'')+label;
+    b.onclick=()=>{ SRC=k; SEL.clear(); if(SRC&&LIMIT<1000){ LIMIT=1000; render(); load(true,FILTER===ARCH); } else render(); };
+    t.appendChild(b);
+  });
+}
+/* نافذة الرد على الواتس: نفس نافذة نظام المقاصف (الجوال + الرسالة ثم فتح واتساب) */
+async function waReply(x){
+  const a=await dlg('رسالة واتساب — '+(x.name||''),{ok:'فتح في واتساب',fields:[
+    {k:'p',label:'رقم الجوال',type:'tel',value:disp(x.phone)},
+    {k:'t',label:'الرسالة',area:1,value:'السلام عليكم ورحمة الله وبركاته\n\n'}]});
+  if(!a) return;
+  let n=nz(a.p).replace(/\D/g,'');
+  if(n.startsWith('00')) n=n.slice(2); else if(n.startsWith('05')) n='966'+n.slice(1); else if(/^5\d{8}$/.test(n)) n='966'+n;
+  if(n.length<10){ toast('اكتبي رقم جوال صحيح',1); return; }
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(a.t),'_blank','noopener');
+}
 function render(){
   const inStar = FILTER===STAR, inArch = FILTER===ARCH, inTag = !!TAGF, cnt=s=>COUNTS[s]||0, SUM=Object.values(COUNTS).reduce((a,b)=>a+b,0);
   $('stats').innerHTML='<div class="card stat"><b>'+cnt('جديدة')+'</b><span>رسائل جديدة</span></div><div class="card stat o"><b>'+cnt('تم الرد')+'</b><span>تم الرد</span></div><div class="card stat w"><b>'+cnt('لم يُرد عليها')+'</b><span>لم يُرد عليها</span></div>';
@@ -714,7 +736,7 @@ function render(){
     b.onclick=()=>{
       if(QS) clearSearch(); const from=FILTER, hadTag=!!TAGF, sw=hadTag||from===STAR||s===STAR||from===ARCH||s===ARCH;
       if(from!==ARCH&&from!==STAR&&!hadTag) MSGBAK=ALL;   /* نحتفظ بآخر قائمة رسائل لنعرضها فورًا عند الرجوع */
-      TAGF=''; FILTER=s; SEL.clear(); if(sw)LIMIT=50;
+      TAGF=''; FILTER=s; SEL.clear(); if(sw)LIMIT=SRC?1000:50;
       if(!sw){ render(); return; }
       /* نعرض فورًا ما لدينا ثم نُحدّث بصمت من الخادم دون مربعات تحميل */
       if(s===ARCH){ if(ARCPRE){ ALL=ARCPRE.rows; ARCHN=ARCPRE.total; if(ARCPRE.ar!==undefined) ARC=ARCPRE.ar; render(); load(true,true); } else load(); return; }
@@ -723,6 +745,7 @@ function render(){
     }; f.appendChild(b);
   });
   renderTag();
+  renderSrc();
   const an=$('archNote'); an.textContent = inStar ? '' : inArch
     ? 'الرسائل المؤرشفة تبقى '+ARCHK+' يومًا من تاريخ نقلها إلى الأرشيف ثم تُحذف نهائيًا. تُعرض للاطّلاع والحذف فقط.'
     : 'تنبيه: الرسائل الأقدم من '+ARCHD+' يومًا تُنقل تلقائيًا إلى «الأرشيف» وتبقى فيه '+ARCHK+' يومًا ثم تُحذف، وتبقى الرسائل المميّزة بنجمة ظاهرة دائمًا.';
@@ -735,9 +758,9 @@ function render(){
     an.appendChild(box);
   }
   const L=$('list'); L.innerHTML='';
-  const rows=(QS?ALL.filter(qmatch):ALL.filter(x=>inStar||inArch||inTag||x.status===FILTER)).sort((a,b)=>(new Date(b.date)||0)-(new Date(a.date)||0));
+  const rows=(QS?ALL.filter(qmatch):ALL.filter(x=>inStar||inArch||inTag||x.status===FILTER)).filter(x=>!SRC||srcIc(x.source)===SRC).sort((a,b)=>(new Date(b.date)||0)-(new Date(a.date)||0));
   const vis=new Set(rows.map(x=>x.id)); SEL.forEach(id=>{if(!vis.has(id))SEL.delete(id);});
-  const more=()=>{if(QS) return; const tot=inTag?TAGT:inArch?ARCHN:inStar?STARN:(FILTER==='جديدة'||STATUSES.includes(FILTER)?cnt(FILTER):SUM), left=tot-rows.length; if(left>0){const m=document.createElement('button');m.className='btn ghost';m.style.cssText='display:flex;margin:12px auto';m.textContent='عرض الأقدم ('+left+')';m.onclick=()=>{LIMIT+=100;load();};L.appendChild(m);}};
+  const more=()=>{if(QS||SRC) return; const tot=inTag?TAGT:inArch?ARCHN:inStar?STARN:(FILTER==='جديدة'||STATUSES.includes(FILTER)?cnt(FILTER):SUM), left=tot-rows.length; if(left>0){const m=document.createElement('button');m.className='btn ghost';m.style.cssText='display:flex;margin:12px auto';m.textContent='عرض الأقدم ('+left+')';m.onclick=()=>{LIMIT+=100;load();};L.appendChild(m);}};
   if(!rows.length){L.innerHTML='<div class="empty">'+ic('in')+'<p>'+(QS?'لا توجد نتائج مطابقة للبحث.':inArch?'لا توجد رسائل مؤرشفة.':inStar?'لا توجد رسائل مميزة بنجمة.':'لا توجد رسائل هنا.')+'</p></div>';more();return;}
 
   /* شريط التحديد والإجراءات الجماعية */
@@ -779,7 +802,7 @@ function render(){
     const mk=(cl,ico,t,fn)=>{const b=document.createElement('button');b.className='btn sm '+cl;b.innerHTML=ico?ic(ico)+t:t;b.onclick=fn;acts.appendChild(b);};
     const gm=x.source==='البريد'?gmailUrl(x):'';
     if(gm){ const bd=d.querySelector('.body'); bd.style.cursor='pointer'; bd.title='افتح الرسالة في Gmail'; bd.onclick=()=>window.open(gm,'_blank','noopener'); mk('ghost','in','فتح في Gmail',()=>window.open(gm,'_blank','noopener')); }
-    if(x.source==='واتساب'&&x.phone) mk('ghost','wa','فتح واتساب',()=>window.open('https://wa.me/'+String(x.phone).replace(/\D/g,''),'_blank','noopener'));
+    if(x.source==='واتساب'&&x.phone) mk('ghost','wa','الرد على الواتس',()=>waReply(x));
     mk('ghost','cp','نسخ الرسالة',()=>copyMsg(x));
     if(inArch){ mk('danger','tr','حذف',()=>delArch(x)); L.appendChild(d); return; }
     STATUSES.filter(s=>s!==x.status&&s!=='جديدة').forEach(s=>mk('',s==='تم الرد'?'ck':'',s,()=>upd(x,{status:s})));
@@ -803,7 +826,7 @@ const tagCol=n=>TCOL[n]||TCOL['متابعة'];
 const tagDot=n=>{const s=document.createElement('span');s.className='tgd';s.style.background=tagCol(n)[0];return s;};
 const tagPaint=(el,n)=>{const c=tagCol(n);el.style.color=c[0];el.style.background=c[1];};
 const tagClean=s=>String(s||'').replace(/[|\n]/g,' ').trim().slice(0,24);
-function tagFilter(n){ clearSearch(); if(FILTER===ARCH||FILTER===STAR) FILTER='جديدة'; TAGF=(TAGF===n&&VIEW==='msg')?'':n; SEL.clear(); LIMIT=50; setView('msg'); load(); }
+function tagFilter(n){ clearSearch(); if(FILTER===ARCH||FILTER===STAR) FILTER='جديدة'; TAGF=(TAGF===n&&VIEW==='msg')?'':n; SEL.clear(); LIMIT=SRC?1000:50; setView('msg'); load(); }
 function renderTag(){
   const g=$('tgGrid'); if(!g) return; g.innerHTML='';
   if(!TAGS.length){ g.innerHTML='<div class="empty"><p>لا توجد تصنيفات. اضغطي «إدارة التصنيفات» لإضافة تصنيف.</p></div>'; return; }
@@ -1341,7 +1364,7 @@ async function openConvById(id){
     }catch(e){ toast('تعذّر الاتصال.',1); return; }
   }
   const sw=FILTER===STAR||FILTER===ARCH; FILTER=x.status; SEL.clear();
-  if(sw||!ALL.length){ LIMIT=50; await load(); }
+  if(sw||!ALL.length){ LIMIT=SRC?1000:50; await load(); }
   if(!ALL.some(y=>y.id===id)) ALL.push(x);
   FOCUS=id; render();
 }
@@ -1567,7 +1590,7 @@ function archAlert(){   /* مرة واحدة يوميًا عند وجود رسا
   a.querySelector('.alx').onclick=()=>a.remove();
   const acts=a.querySelector('.acts'), mk=(cl,ico,t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn sm '+cl; b.innerHTML=ic(ico)+t; b.onclick=fn; acts.appendChild(b); };
   mk('','dn','تحميل الرسائل',()=>{ a.remove(); downloadArchive(); });
-  mk('ghost','in','عرض الأرشيف',()=>{ a.remove(); setView('msg'); FILTER=ARCH; SEL.clear(); LIMIT=50; load(); });
+  mk('ghost','in','عرض الأرشيف',()=>{ a.remove(); setView('msg'); FILTER=ARCH; SEL.clear(); LIMIT=SRC?1000:50; load(); });
   mk('ghost','','لاحقًا',()=>a.remove());
   $('alerts').appendChild(a);
 }
